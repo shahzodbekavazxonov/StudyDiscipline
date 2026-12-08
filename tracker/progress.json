@@ -7,6 +7,11 @@
   "last_completed_date": "2026-12-08",
   "last_reminded_date": "",
   "last_warned_date": "",
+  "streak_freezes": 1,
+  "frozen_dates": [],
+  "focus_sessions_completed": 0,
+  "total_focus_minutes": 0,
+  "starter_hashes": {},
   "specialization_track": "C",
   "schedule": {
     "timezone": "Asia/Tashkent",

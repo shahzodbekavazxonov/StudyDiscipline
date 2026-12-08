@@ -89,6 +89,10 @@ def update_readme(roadmap: dict, progress: dict) -> None:
 
     day_in_stage = current_day - cur_stage["start"] + 1
     stage_len = cur_stage["end"] - cur_stage["start"] + 1
+    freezes = progress.get("streak_freezes", 1)
+    focus_mins = progress.get("total_focus_minutes", 0)
+    focus_sess = progress.get("focus_sessions_completed", 0)
+    focus_hrs_str = f"{focus_mins / 60:.1f} soat ({focus_sess} sessiya)"
 
     rows = []
     for st in stage_stats:
@@ -116,7 +120,8 @@ def update_readme(roadmap: dict, progress: dict) -> None:
 - **🎯 Navbatdagi Dars:** **{current_day}-kun / {total_days}**
   - 💻 *{lesson['theory']}*
   - 📐 *{lesson['practice']}*
-- **🔥 Uzluksiz Streak:** **{progress.get('streak', 0)} kun** *(Rekord: {progress.get('longest_streak', 0)} kun)*
+- **🔥 Uzluksiz Streak:** **{progress.get('streak', 0)} kun** *(Rekord: {progress.get('longest_streak', 0)} kun)* | **❄️ Muzlatish (Freeze):** **{freezes} ta**
+- **⏱ Fokus Vaqti (Pomodoro):** **{focus_hrs_str}**
 - **📊 Umumiy Progress:** `{overall_bar}` **{len(completed_days)}/{total_days} kun ({overall_pct:.1f}%)**
 
 | Holat | Bosqich | Kunlar | Bajarilishi |
@@ -151,6 +156,10 @@ def generate_html_dashboard(roadmap: dict, progress: dict) -> None:
     stage_stats = compute_stage_stats(progress)
     day_in_stage = current_day - cur_stage["start"] + 1
     stage_len = cur_stage["end"] - cur_stage["start"] + 1
+    freezes = progress.get("streak_freezes", 1)
+    focus_mins = progress.get("total_focus_minutes", 0)
+    focus_sess = progress.get("focus_sessions_completed", 0)
+    focus_hrs_str = f"{focus_mins / 60:.1f} soat ({focus_sess} sessiya)"
 
     stage_cards_html = []
     for st in stage_stats:
@@ -380,8 +389,12 @@ def generate_html_dashboard(roadmap: dict, progress: dict) -> None:
           <div class="stat-value">{current_day}-kun / {total_days}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">🔥 Uzluksiz Streak</div>
-          <div class="stat-value" style="color: var(--amber);">{progress.get('streak', 0)} kun</div>
+          <div class="stat-label">🔥 Streak &amp; ❄️ Himoya</div>
+          <div class="stat-value" style="color: var(--amber);">{progress.get('streak', 0)} kun <span style="font-size:0.9rem;color:#38bdf8;">({progress.get('streak_freezes', 1)} ❄️)</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">⏱ Fokus (Pomodoro)</div>
+          <div class="stat-value" style="color: #a78bfa;">{progress.get('total_focus_minutes', 0) / 60:.1f} s <span style="font-size:0.85rem;color:var(--muted);">({progress.get('focus_sessions_completed', 0)} ta)</span></div>
         </div>
         <div class="stat-box">
           <div class="stat-label">📊 Umumiy Bajarildi</div>

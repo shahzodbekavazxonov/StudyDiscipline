@@ -15,7 +15,8 @@ Intizomni (discipline) saqlash uchun maxsus **Telegram Nazoratchi Bot** (`tracke
 - **🎯 Navbatdagi Dars:** **2-kun / 228**
   - 💻 *Python (1.5 soat): Shart operatorlari (if, elif, else) va mantiqiy amallar (and, or, not).*
   - 📐 *Matematika (1 soat): Skalyar ko'paytma (Dot product) va uning geometrik ma'nosi (vektorlar orasidagi burchak).*
-- **🔥 Uzluksiz Streak:** **1 kun** *(Rekord: 1 kun)*
+- **🔥 Uzluksiz Streak:** **1 kun** *(Rekord: 1 kun)* | **❄️ Muzlatish (Freeze):** **1 ta**
+- **⏱ Fokus Vaqti (Pomodoro):** **0.0 soat (0 sessiya)**
 - **📊 Umumiy Progress:** `░░░░░░░░░░░░░░░░░░` **1/228 kun (0.4%)**
 
 | Holat | Bosqich | Kunlar | Bajarilishi |

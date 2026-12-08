@@ -7,6 +7,7 @@ Hech qanday tashqi pip kutubxona talab qilmaydi (Python 3.10+ standart kutubxona
 
 import argparse
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -33,7 +34,7 @@ UZ_TZ = datetime.timezone(datetime.timedelta(hours=5), name="Asia/Tashkent")
 
 STUDY_EXTENSIONS = {".py", ".ipynb", ".sql", ".r", ".jl"}
 IGNORED_DIRS = {".git", ".github", "tracker", "__pycache__", ".venv", "venv", "env", ".idea", ".vscode"}
-IGNORED_FILES = {".env", ".gitignore", "README.md", "topshirish.bat"}
+IGNORED_FILES = {".env", ".gitignore", "README.md", "topshirish.bat", "holatim.bat", "boshlash.bat", "dashboard.html"}
 
 
 def now_uz() -> datetime.datetime:
@@ -74,8 +75,9 @@ def save_json(path: Path, data: dict) -> None:
 
 MAIN_KEYBOARD = {
     "keyboard": [
+        [{"text": "▶️ Darsni boshlash"}, {"text": "⏱ Fokus (50 daq)"}],
         [{"text": "📍 Holatim (Bosqich)"}, {"text": "📚 Bugungi dars"}],
-        [{"text": "🗺 Barcha bosqichlar"}, {"text": "✅ Darsni topshirish"}],
+        [{"text": "🗺 Barcha bosqichlar"}, {"text": "❄️ Muzlatish"}, {"text": "✅ Topshirish"}],
     ],
     "resize_keyboard": True,
     "is_persistent": True,
@@ -148,12 +150,23 @@ def send_telegram_message(text: str, with_keyboard: bool = True) -> bool:
     return False
 
 
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def detect_today_work(target_date: str) -> list[str]:
     """
     Bugungi sanada (Asia/Tashkent bo'yicha) yaratilgan yoki o'zgartirilgan
     dars fayllarini ham lokal papkadan, ham git tarixidan qidiradi.
+    Bo'sh shablon (hali kod yozilmagan starter fayl) hisobga olinmaydi!
     """
     found: set[str] = set()
+    starter_hashes: dict[str, str] = {}
+    if PROGRESS_PATH.exists():
+        try:
+            starter_hashes = load_json(PROGRESS_PATH).get("starter_hashes", {})
+        except Exception:
+            starter_hashes = {}
 
     # 1. Lokal fayl tizimi bo'yicha tekshirish (mtime Asia/Tashkent bo'yicha)
     for root, dirs, files in os.walk(ROOT_DIR):
@@ -168,6 +181,8 @@ def detect_today_work(target_date: str) -> list[str]:
                 mtime = datetime.datetime.fromtimestamp(fpath.stat().st_mtime, tz=UZ_TZ)
                 if mtime.strftime("%Y-%m-%d") == target_date:
                     rel = fpath.relative_to(ROOT_DIR).as_posix()
+                    if rel in starter_hashes and file_sha256(fpath) == starter_hashes[rel]:
+                        continue
                     found.add(rel)
             except OSError:
                 continue
@@ -201,6 +216,9 @@ def detect_today_work(target_date: str) -> list[str]:
                     if Path(rel).name in IGNORED_FILES:
                         continue
                     if Path(rel).suffix.lower() in STUDY_EXTENSIONS:
+                        local_p = ROOT_DIR / rel
+                        if rel in starter_hashes and local_p.exists() and file_sha256(local_p) == starter_hashes[rel]:
+                            continue
                         found.add(rel)
         except OSError:
             pass
@@ -254,22 +272,147 @@ def run_git_sync(commit_message: str, files_to_add: list[str] | None = None) -> 
         return False
 
 
+def start_lesson_template(open_vscode: bool = True) -> tuple[str, bool, str]:
+    """Bugungi kun uchun dars shablon faylini yaratadi va VS Code'da ochadi."""
+    roadmap = load_json(ROADMAP_PATH)
+    progress = load_json(PROGRESS_PATH)
+    day = progress.get("current_day", 1)
+    track = progress.get("specialization_track", "C")
+    lesson = get_lesson_for_day(roadmap, day, track)
+    cur_stage = get_stage_for_day(day)
+
+    stage_folder = ROOT_DIR / f"{cur_stage['num']}-bosqich"
+    stage_folder.mkdir(parents=True, exist_ok=True)
+    file_path = stage_folder / f"{day}-dars.py"
+    rel_path = file_path.relative_to(ROOT_DIR).as_posix()
+
+    created_new = False
+    if not file_path.exists():
+        template = (
+            f"# ======================================================================\n"
+            f"# 🎯 {day}-KUN | {lesson['stage']}\n"
+            f"# 📅 {lesson['week']} | Sana: {today_str()}\n"
+            f"# ======================================================================\n"
+            f"# 💻 1-QISM: {lesson['theory']}\n"
+            f"# 📐 2-QISM: {lesson['practice']}\n"
+            f"# ======================================================================\n\n"
+            f"# --- 1-QISM: PYTHON / ASOSIY AMALIYOT ---\n"
+            f"# 1-mashq:\n\n\n"
+            f"# 2-mashq:\n\n\n"
+            f"# --- 2-QISM: MATEMATIKA / ALGORITM KODDA ---\n"
+            f"# Formulani yoki tushunchani kod orqali tekshiring:\n\n"
+        )
+        file_path.write_text(template, encoding="utf-8")
+        progress.setdefault("starter_hashes", {})[rel_path] = file_sha256(file_path)
+        save_json(PROGRESS_PATH, progress)
+        created_new = True
+
+    vscode_opened = False
+    if open_vscode:
+        try:
+            subprocess.Popen(
+                ["cmd", "/c", "code", str(ROOT_DIR), str(file_path)],
+                cwd=ROOT_DIR,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            vscode_opened = True
+        except OSError:
+            vscode_opened = False
+
+    status_line = "✨ Yangi shablon fayl yaratildi" if created_new else "📂 Mavjud dars fayli ochildi"
+    vs_line = " va <b>VS Code</b>'da ochildi!" if vscode_opened else "!"
+    msg = (
+        f"▶️ <b>{day}-KUN DARSI BOSHLANDI!</b>\n\n"
+        f"{status_line}{vs_line}\n"
+        f"📄 <b>Fayl:</b> <code>{html.escape(rel_path)}</code>\n\n"
+        f"💻 <b>1-qism:</b> {html.escape(lesson['theory'])}\n"
+        f"📐 <b>2-qism:</b> {html.escape(lesson['practice'])}\n\n"
+        f"⏱ Diqqatni jamlash uchun <b><code>⏱ Fokus (50 daq)</code></b> tugmasini bosing!"
+    )
+    return rel_path, created_new, msg
+
+
+def apply_streak_freeze() -> str:
+    """Bugun uchun 1 ta Streak Freeze ishlatib, streakni kuyishdan saqlaydi."""
+    progress = load_json(PROGRESS_PATH)
+    today = today_str()
+
+    if progress.get("last_completed_date") == today:
+        return "✅ <b>Bugun dars allaqachon bajarilgan!</b> Muzlatish sarflashga hojat yo'q. 🔥"
+
+    frozen_dates: list[str] = progress.setdefault("frozen_dates", [])
+    if today in frozen_dates:
+        return (
+            f"❄️ <b>Bugun ({today}) uchun Muzlatish allaqachon yoqilgan!</b>\n"
+            f"🔥 Streakingiz ({progress.get('streak', 0)} kun) himoyalangan. Qolgan himoyalar: {progress.get('streak_freezes', 0)} ta."
+        )
+
+    freezes = progress.get("streak_freezes", 0)
+    if freezes <= 0:
+        return (
+            "⚠️ <b>Sizda hozircha bo'sh ❄️ Muzlatish qolmagan!</b>\n\n"
+            "💡 Har <b>7 kun uzluksiz</b> dars topshirganingizda +1 ta ❄️ Muzlatish bonus beriladi."
+        )
+
+    progress["streak_freezes"] = freezes - 1
+    frozen_dates.append(today)
+    save_json(PROGRESS_PATH, progress)
+    return (
+        f"❄️ <b>STREAK FREEZE YOQILDI! ({today})</b>\n\n"
+        f"🛡 <b>{progress.get('streak', 0)} kunlik</b> streakingiz bugun kuyib ketmaydi va kechki 22:00 ogohlantirishi bezovta qilmaydi.\n"
+        f"❄️ Qolgan muzlatishlar: <b>{progress['streak_freezes']} ta</b>\n\n"
+        f"<i>(Agar bugun vaqt topib kod yozib topshirsangiz, muzlatishingiz avtomatik qaytarib beriladi!)</i>"
+    )
+
+
 def mark_today_completed(progress: dict, roadmap: dict, files: list[str]) -> tuple[int, str]:
     """Bugungi darsni bajarildi deb belgilaydi va hisobot matnini qaytaradi."""
     today = today_str()
     current_day = progress.get("current_day", 1)
     last_done = progress.get("last_completed_date", "")
+    extra_notes: list[str] = []
 
     if last_done == today:
         done_day = max(1, current_day - 1)
     else:
         done_day = current_day
-        # Kecha bajarilganmi tekshiramiz (streak davomiyligi uchun)
-        yesterday = (now_uz().date() - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
-        if last_done == yesterday:
+        frozen_dates: list[str] = progress.setdefault("frozen_dates", [])
+
+        # Agar bugun oldinroq Freeze bosib, keyin baribir dars qilgan bo'lsa — Freeze'ni qaytarib beramiz!
+        if today in frozen_dates:
+            frozen_dates.remove(today)
+            progress["streak_freezes"] = progress.get("streak_freezes", 0) + 1
+            extra_notes.append("♻️ Bugun baribir dars qilganingiz uchun <b>+1 ❄️ Muzlatish</b> qaytarib berildi!")
+
+        # Kecha (yoki muzlatilgan kunlar orqali) uzluksizlikni tekshiramiz
+        check_d = now_uz().date() - datetime.timedelta(days=1)
+        while check_d.strftime("%Y-%m-%d") in frozen_dates:
+            check_d -= datetime.timedelta(days=1)
+
+        expected_prev = check_d.strftime("%Y-%m-%d")
+        one_missed_prev = (check_d - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+
+        if last_done == expected_prev:
             progress["streak"] = progress.get("streak", 0) + 1
+        elif last_done == one_missed_prev and progress.get("streak_freezes", 0) > 0:
+            # Kecha unutib qoldirilgan 1 kun uchun avtomatik himoya!
+            missed_str = check_d.strftime("%Y-%m-%d")
+            progress["streak_freezes"] -= 1
+            frozen_dates.append(missed_str)
+            progress["streak"] = progress.get("streak", 0) + 1
+            extra_notes.append(
+                f"🛡 Kechagi ({missed_str}) uzilish uchun <b>1 ta ❄️ Muzlatish</b> avtomatik ishlatildi va streakingiz saqlab qolindi!"
+            )
         else:
             progress["streak"] = 1
+
+        # Har 7 kunlik uzluksiz streak uchun +1 Freeze sovg'a!
+        if progress["streak"] > 0 and progress["streak"] % 7 == 0:
+            progress["streak_freezes"] = progress.get("streak_freezes", 0) + 1
+            extra_notes.append(
+                f"🎁 <b>7 kunlik uzluksiz intizom bonusi:</b> Sizga <b>+1 ❄️ Streak Freeze</b> taqdim etildi! (Jami: {progress['streak_freezes']} ta)"
+            )
 
         progress["longest_streak"] = max(progress.get("longest_streak", 1), progress["streak"])
         progress["last_completed_date"] = today
@@ -286,13 +429,14 @@ def mark_today_completed(progress: dict, roadmap: dict, files: list[str]) -> tup
     completed_count = len(progress.get("completed_days", []))
     bar = build_progress_bar(completed_count, roadmap.get("total_days", 228))
     files_str = ", ".join(f"<code>{html.escape(f)}</code>" for f in files) if files else "<i>qo'lda tasdiqlandi</i>"
+    notes_block = ("\n\n" + "\n".join(extra_notes)) if extra_notes else ""
 
     msg = (
         f"✅ <b>BARAKALLA! {done_day}-kun vazifasi bajarildi!</b>\n\n"
         f"📌 <b>Bosqich:</b> {html.escape(lesson['stage'])}\n"
         f"📂 <b>Bugungi kod:</b> {files_str}\n"
-        f"🔥 <b>Streak:</b> {progress['streak']} kun uzluksiz (Rekord: {progress['longest_streak']} kun)\n"
-        f"📊 <b>Umumiy progress:</b>\n<code>{bar}</code>\n\n"
+        f"🔥 <b>Streak:</b> {progress['streak']} kun uzluksiz (Rekord: {progress['longest_streak']} kun) | ❄️ {progress.get('streak_freezes', 0)} ta\n"
+        f"📊 <b>Umumiy progress:</b>\n<code>{bar}</code>{notes_block}\n\n"
         f"🚀 Ertaga <b>{progress['current_day']}-kun</b> mavzusiga o'tamiz. Yaxshi dam oling!"
     )
     return done_day, msg
@@ -367,6 +511,11 @@ def cmd_check(source: str, auto_push: bool, force: bool) -> None:
             pushed = run_git_sync(f"Day {done_day} completed: {', '.join(files)}")
             if pushed:
                 print("☁️ O'zgarishlar GitHub'ga avtomatik yuklandi!")
+        return
+
+    # Agar bugun Streak Freeze yoqilgan bo'lsa — kechki jazo/ogohlantirish yubormaymiz
+    if today in progress.get("frozen_dates", []) and not force:
+        print(f"❄️ Bugun ({today}) Streak Freeze yoqilgan — ogohlantirish yuborilmadi.")
         return
 
     # Kod topilmadi -> Ogohlantirish yuboramiz!
@@ -523,10 +672,15 @@ def build_holat_html() -> str:
 
     if progress.get("last_completed_date") == today:
         today_badge = "✅ Bugungi reja BAJARILGAN"
+    elif today in progress.get("frozen_dates", []):
+        today_badge = "❄️ Bugun Muzlatish (Freeze) yoqilgan"
     elif files_today:
         today_badge = f"📝 Kod yozilgan (<code>{html.escape(', '.join(files_today))}</code>) — tasdiqlash kutilmoqda"
     else:
         today_badge = "⏳ Bugun hali kod yozilmadi"
+
+    focus_mins = progress.get("total_focus_minutes", 0)
+    focus_sess = progress.get("focus_sessions_completed", 0)
 
     stage_lines = []
     for st in stage_stats:
@@ -547,7 +701,8 @@ def build_holat_html() -> str:
         f"   └ <i>Bosqichning <b>{day_in_stage}/{stage_len}</b>-kuni (qoldi: {stage_len - day_in_stage + 1} kun)</i>\n"
         f"📅 <b>Hafta:</b> {html.escape(lesson['week'])}\n"
         f"🎯 <b>Umumiy kun:</b> <b>{current_day}-kun</b> / {total_days}\n"
-        f"🔥 <b>Streak:</b> {progress.get('streak', 0)} kun (Rekord: {progress.get('longest_streak', 0)} kun)\n"
+        f"🔥 <b>Streak:</b> {progress.get('streak', 0)} kun (Rekord: {progress.get('longest_streak', 0)} kun) | ❄️ <b>Himoya:</b> {progress.get('streak_freezes', 1)} ta\n"
+        f"⏱ <b>Fokus vaqti:</b> {focus_mins / 60:.1f} soat ({focus_sess} ta Pomodoro)\n"
         f"📌 <b>Bugungi holat:</b> {today_badge}\n\n"
         f"📊 <b>Bosqichlar bo'yicha xarita:</b>\n"
         f"{stages_block}\n\n"
@@ -602,9 +757,13 @@ def register_bot_commands(token: str) -> None:
             "setMyCommands",
             {
                 "commands": [
+                    {"command": "boshlash", "description": "▶️ Bugungi dars faylini yaratish va VS Code ochish"},
+                    {"command": "fokus", "description": "⏱ 50 daqiqalik Pomodoro fokus taymer"},
+                    {"command": "stop_fokus", "description": "🛑 Aktiv fokus taymerni to'xtatish"},
                     {"command": "holat", "description": "📍 Hozir qaysi bosqich va kundaman?"},
                     {"command": "bugun", "description": "📚 Navbatdagi dars mavzusi"},
                     {"command": "reja", "description": "🗺 Barcha 6 bosqich xaritasi"},
+                    {"command": "freeze", "description": "❄️ Bugun dam olish (Streak Freeze)"},
                     {"command": "bajarildi", "description": "✅ Bugungi darsni topshirish"},
                 ]
             },
@@ -626,6 +785,7 @@ def cmd_listen() -> None:
     lock_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
         lock_sock.bind(("127.0.0.1", 47821))
+        lock_sock.listen(1)
     except OSError:
         print("ℹ️ Bot listener allaqachon orqa fonda ishlab turibdi.")
         return
@@ -634,7 +794,6 @@ def cmd_listen() -> None:
     print("🤖 Interaktiv Telegram Bot tinglash rejimida ishga tushdi...")
 
     offset = 0
-    # Eskirib qolgan xabarlarni o'tkazib yuborish
     try:
         init_upds = tg_api_request(token, "getUpdates", {"timeout": 1})
         if init_upds.get("result"):
@@ -642,9 +801,36 @@ def cmd_listen() -> None:
     except Exception:
         pass
 
+    # Pomodoro holati: {"mode": None | "work" | "break", "end_ts": 0.0, "minutes": 50}
+    pomo: dict = {"mode": None, "end_ts": 0.0, "minutes": 50}
+
     while True:
         try:
-            res = tg_api_request(token, "getUpdates", {"offset": offset, "timeout": 25})
+            # 1. Aktiv Pomodoro taymerni tekshirish
+            now_ts = time.time()
+            if pomo["mode"] == "work" and now_ts >= pomo["end_ts"]:
+                mins = pomo["minutes"]
+                prog = load_json(PROGRESS_PATH)
+                prog["focus_sessions_completed"] = prog.get("focus_sessions_completed", 0) + 1
+                prog["total_focus_minutes"] = prog.get("total_focus_minutes", 0) + mins
+                save_json(PROGRESS_PATH, prog)
+
+                pomo = {"mode": "break", "end_ts": now_ts + 10 * 60, "minutes": 10}
+                send_telegram_message(
+                    f"🔔 <b>{mins} DAQIQALIK FOKUS YAKUNLANDI! Barakalla!</b> 🎉\n\n"
+                    f"🧠 Jami fokus: <b>{prog['total_focus_minutes'] / 60:.1f} soat</b> ({prog['focus_sessions_completed']}-sessiya)\n"
+                    f"☕ Endi <b>10 daqiqa tanaffus</b> boshlandi — ekrandan uzoqlashing, suv iching!\n"
+                    f"<i>(10 daqiqadan so'ng sizni yana chaqiraman)</i>"
+                )
+            elif pomo["mode"] == "break" and now_ts >= pomo["end_ts"]:
+                pomo = {"mode": None, "end_ts": 0.0, "minutes": 50}
+                send_telegram_message(
+                    "🚀 <b>10 daqiqalik tanaffus tugadi!</b>\n\n"
+                    "Keyingi raundni boshlaymizmi? Pastdagi <b><code>⏱ Fokus (50 daq)</code></b> tugmasini bosing!"
+                )
+
+            poll_timeout = 5 if pomo["mode"] is not None else 25
+            res = tg_api_request(token, "getUpdates", {"offset": offset, "timeout": poll_timeout})
             for upd in res.get("result", []):
                 offset = upd["update_id"] + 1
                 msg = upd.get("message") or {}
@@ -657,6 +843,39 @@ def cmd_listen() -> None:
 
                 if low.startswith("/start") or low.startswith("/holat") or "holatim" in low:
                     send_telegram_message(build_holat_html())
+                elif low.startswith("/boshlash") or "darsni boshlash" in low:
+                    _, _, start_msg = start_lesson_template(open_vscode=True)
+                    send_telegram_message(start_msg)
+                elif low.startswith("/stop_fokus"):
+                    if pomo["mode"] is None:
+                        send_telegram_message("ℹ️ Hozir aktiv fokus taymer yo'q.")
+                    else:
+                        pomo = {"mode": None, "end_ts": 0.0, "minutes": 50}
+                        send_telegram_message("🛑 <b>Fokus taymer to'xtatildi.</b>")
+                elif low.startswith("/fokus") or "fokus" in low:
+                    if pomo["mode"] == "work":
+                        rem_sec = max(0, int(pomo["end_ts"] - time.time()))
+                        send_telegram_message(
+                            f"⏳ <b>Fokus sessiyasi davom etmoqda!</b>\n"
+                            f"Yana <b>{rem_sec // 60} daqiqa {rem_sec % 60} soniya</b> qoldi.\n\n"
+                            f"<i>To'xtatish uchun: /stop_fokus</i>"
+                        )
+                    else:
+                        # Ixtiyoriy daqiqa: /fokus 25
+                        parts = low.split()
+                        dur = 50
+                        if len(parts) >= 2 and parts[1].isdigit():
+                            dur = max(1, min(180, int(parts[1])))
+                        end_dt = now_uz() + datetime.timedelta(minutes=dur)
+                        pomo = {"mode": "work", "end_ts": time.time() + dur * 60, "minutes": dur}
+                        send_telegram_message(
+                            f"⏱ <b>{dur} DAQIQALIK FOKUS BOSHLANDI!</b>\n\n"
+                            f"🔕 Telefonni ovozsiz qilib chetga qo'ying va faqat kod/matematika ustida ishlang.\n"
+                            f"🏁 Tugash vaqti: <b>{end_dt.strftime('%H:%M')}</b>\n\n"
+                            f"<i>To'xtatish kerak bo'lsa: /stop_fokus</i>"
+                        )
+                elif low.startswith("/freeze") or "muzlatish" in low:
+                    send_telegram_message(apply_streak_freeze())
                 elif low.startswith("/bugun") or "bugungi dars" in low:
                     send_telegram_message(build_bugun_html())
                 elif low.startswith("/reja") or "barcha bosqichlar" in low:
@@ -671,8 +890,9 @@ def cmd_listen() -> None:
                         if not files:
                             send_telegram_message(
                                 "⚠️ <b>Papkada bugun yozilgan yangi kod topilmadi!</b>\n\n"
-                                "Avval bugungi dars faylini (<code>.py</code>, <code>.ipynb</code> yoki <code>.sql</code>) "
-                                "yozib saqlang, keyin qayta bosing."
+                                "1) <b><code>▶️ Darsni boshlash</code></b> tugmasini bosib shablonni VS Code'da oching;\n"
+                                "2) Mashqlarni yozib faylni saqlang (<code>Ctrl+S</code>);\n"
+                                "3) Keyin qayta <b><code>✅ Topshirish</code></b> bosing."
                             )
                         else:
                             roadmap = load_json(ROADMAP_PATH)
@@ -682,7 +902,7 @@ def cmd_listen() -> None:
                             run_git_sync(f"Day {done_day} completed via Telegram")
                 else:
                     send_telegram_message(
-                        "👇 Pastdagi tugmalardan birini tanlang yoki /holat, /bugun, /reja buyruqlaridan foydalaning:"
+                        "👇 Pastdagi menyu tugmalaridan birini tanlang:"
                     )
         except KeyboardInterrupt:
             print("🛑 Bot to'xtatildi.")
@@ -704,6 +924,8 @@ def main() -> None:
     parser.add_argument("--status", action="store_true", help="Hozirgi progress va bugungi darsni ko'rish")
     parser.add_argument("--listen", action="store_true", help="Telegram tugma va buyruqlariga javob berish (fon rejimi)")
     parser.add_argument("--send-holat", action="store_true", help="Hozirgi bosqich va holat xabarini Telegramga yuborish")
+    parser.add_argument("--start-lesson", action="store_true", help="Bugungi dars faylini yaratib VS Code'da ochish")
+    parser.add_argument("--freeze", action="store_true", help="Bugun uchun Streak Freeze yoqish")
     parser.add_argument("--source", choices=["local", "github"], default="local", help="Qayerdan chaqirilayotgani")
     parser.add_argument("--auto-push", action="store_true", help="Bajarilganda avtomatik git commit & push qilish")
     parser.add_argument("--force", action="store_true", help="Bugun yuborilgan bo'lsa ham qayta yuborish")
@@ -718,6 +940,14 @@ def main() -> None:
         cmd_check(source=args.source, auto_push=args.auto_push, force=args.force)
     elif args.done:
         cmd_done(auto_push=args.auto_push)
+    elif args.start_lesson:
+        rel_path, _, msg = start_lesson_template(open_vscode=True)
+        print(f"▶️ Dars tayyor: {rel_path}")
+        send_telegram_message(msg)
+    elif args.freeze:
+        res_msg = apply_streak_freeze()
+        print(res_msg)
+        send_telegram_message(res_msg)
     elif args.listen:
         cmd_listen()
     elif args.send_holat:
