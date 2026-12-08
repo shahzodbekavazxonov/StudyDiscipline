@@ -1,6 +1,10 @@
 # Maxfiy kalitlar (Telegram Bot Token va Chat ID hech qachon GitHub'ga chiqmasligi shart!)
 .env
 
+# Vaqtinchalik generatsiya qilingan rasm fayllari
+tracker/linkedin_card.png
+tracker/_linkedin_card_temp.html
+
 # Python kesh va virtual muhitlar
 __pycache__/
 *.py[cod]

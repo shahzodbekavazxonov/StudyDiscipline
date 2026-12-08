@@ -18,9 +18,11 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 
 from dashboard_gen import STAGES_META, compute_stage_stats, get_stage_for_day, make_ascii_bar, refresh_all_views
+from linkedin_gen import generate_linkedin_card_png, generate_linkedin_post_text
 
 # Loyiha ildiz papkasi va fayllar
 TRACKER_DIR = Path(__file__).resolve().parent
@@ -77,7 +79,7 @@ MAIN_KEYBOARD = {
     "keyboard": [
         [{"text": "▶️ Darsni boshlash"}, {"text": "⏱ Fokus (50 daq)"}],
         [{"text": "📍 Holatim (Bosqich)"}, {"text": "📚 Bugungi dars"}],
-        [{"text": "🗺 Barcha bosqichlar"}, {"text": "❄️ Muzlatish"}, {"text": "✅ Topshirish"}],
+        [{"text": "💼 LinkedIn Post"}, {"text": "❄️ Muzlatish"}, {"text": "✅ Topshirish"}],
     ],
     "resize_keyboard": True,
     "is_persistent": True,
@@ -148,6 +150,78 @@ def send_telegram_message(text: str, with_keyboard: bool = True) -> bool:
         return True
     print(f"⚠️ Telegram javobi: {res}")
     return False
+
+
+def send_telegram_photo(photo_path: Path, caption: str = "") -> bool:
+    """Hech qanday tashqi kutubxonasiz multipart/form-data orqali Telegramga PNG rasm yuboradi."""
+    load_env()
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id or not photo_path.exists():
+        return False
+
+    boundary = f"----AntigravityBoundary{uuid.uuid4().hex}"
+    parts: list[bytes] = []
+
+    def add_field(name: str, value: str) -> None:
+        parts.append(f"--{boundary}\r\n".encode("utf-8"))
+        parts.append(f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode("utf-8"))
+        parts.append(f"{value}\r\n".encode("utf-8"))
+
+    add_field("chat_id", chat_id)
+    if caption:
+        add_field("caption", caption)
+        add_field("parse_mode", "HTML")
+
+    parts.append(f"--{boundary}\r\n".encode("utf-8"))
+    parts.append(
+        f'Content-Disposition: form-data; name="photo"; filename="{photo_path.name}"\r\n'.encode("utf-8")
+    )
+    parts.append(b"Content-Type: image/png\r\n\r\n")
+    parts.append(photo_path.read_bytes())
+    parts.append(b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+
+    body = b"".join(parts)
+    url = f"https://api.telegram.org/bot{token}/sendPhoto"
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+            return bool(res.get("ok"))
+    except Exception as exc:
+        print(f"⚠️ Rasm yuborishda xatolik: {exc}")
+        return False
+
+
+def cmd_linkedin(source: str = "local", force: bool = True) -> None:
+    if source == "local" and not force:
+        pull_if_remote()
+    progress = load_json(PROGRESS_PATH)
+    today = today_str()
+
+    if not force and progress.get("last_linkedin_date") == today:
+        print(f"ℹ️ Bugun ({today}) haftalik LinkedIn post allaqachon yuborilgan.")
+        return
+
+    png_path = generate_linkedin_card_png()
+    post_text = generate_linkedin_post_text()
+
+    if png_path and png_path.exists():
+        send_telegram_photo(
+            png_path,
+            caption="🖼 <b>LinkedIn 'Build in Public' uchun HD rasm tayyor!</b>\nQuyidagi tayyor matnni nusxalab, shu rasm bilan birga LinkedIn'ga joylang 👇",
+        )
+    # Matnni alohida toza xabar qilib yuboramiz — bitta bosishda Copy qilish oson bo'ladi!
+    if send_telegram_message(html.escape(post_text)):
+        if not force:
+            progress["last_linkedin_date"] = today
+            save_json(PROGRESS_PATH, progress)
 
 
 TEMPLATE_BOILERPLATE_PREFIXES = (
@@ -834,6 +908,7 @@ def register_bot_commands(token: str) -> None:
                     {"command": "stop_fokus", "description": "🛑 Aktiv fokus taymerni to'xtatish"},
                     {"command": "holat", "description": "📍 Hozir qaysi bosqich va kundaman?"},
                     {"command": "bugun", "description": "📚 Navbatdagi dars mavzusi"},
+                    {"command": "linkedin", "description": "💼 LinkedIn uchun post matni va HD rasm"},
                     {"command": "reja", "description": "🗺 Barcha 6 bosqich xaritasi"},
                     {"command": "freeze", "description": "❄️ Bugun dam olish (Streak Freeze)"},
                     {"command": "bajarildi", "description": "✅ Bugungi darsni topshirish"},
@@ -948,6 +1023,9 @@ def cmd_listen() -> None:
                         )
                 elif low.startswith("/freeze") or "muzlatish" in low:
                     send_telegram_message(apply_streak_freeze())
+                elif low.startswith("/linkedin") or "linkedin" in low:
+                    send_telegram_message("🎨 <i>LinkedIn uchun HD rasm va post tayyorlanmoqda (2 soniya)...</i>")
+                    cmd_linkedin(source="local", force=True)
                 elif low.startswith("/bugun") or "bugungi dars" in low:
                     send_telegram_message(build_bugun_html())
                 elif low.startswith("/reja") or "barcha bosqichlar" in low:
@@ -998,6 +1076,7 @@ def main() -> None:
     parser.add_argument("--send-holat", action="store_true", help="Hozirgi bosqich va holat xabarini Telegramga yuborish")
     parser.add_argument("--start-lesson", action="store_true", help="Bugungi dars faylini yaratib VS Code'da ochish")
     parser.add_argument("--freeze", action="store_true", help="Bugun uchun Streak Freeze yoqish")
+    parser.add_argument("--linkedin", action="store_true", help="LinkedIn uchun post matni va HD rasm yuborish")
     parser.add_argument("--source", choices=["local", "github"], default="local", help="Qayerdan chaqirilayotgani")
     parser.add_argument("--auto-push", action="store_true", help="Bajarilganda avtomatik git commit & push qilish")
     parser.add_argument("--force", action="store_true", help="Bugun yuborilgan bo'lsa ham qayta yuborish")
@@ -1020,6 +1099,8 @@ def main() -> None:
         res_msg = apply_streak_freeze()
         print(res_msg)
         send_telegram_message(res_msg)
+    elif args.linkedin:
+        cmd_linkedin(source=args.source, force=args.force)
     elif args.listen:
         cmd_listen()
     elif args.send_holat:

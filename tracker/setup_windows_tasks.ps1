@@ -88,4 +88,19 @@ $StartupDir = [Environment]::GetFolderPath("Startup")
 $VbsPath = Join-Path $StartupDir "AIML_Discipline_Listener.vbs"
 $VbsContent = "Set WshShell = CreateObject(""WScript.Shell"")`r`nWshShell.CurrentDirectory = ""$ProjectRoot""`r`nWshShell.Run """"""$Runner"""" """"$BotScript"""" --listen"", 0, False`r`n"
 Set-Content -Path $VbsPath -Value $VbsContent -Encoding ASCII
-Write-Host "   3) AIML_Discipline_BotListener -> Orqa fonda doimiy ishga tushirildi (Telegram tugmalari faol!)"
+# 4. Har yakshanba soat 20:05 da haftalik LinkedIn Build in Public post + HD rasm yuborish
+$LinkedinAction = New-ScheduledTaskAction `
+    -Execute $Runner `
+    -Argument "`"$BotScript`" --linkedin --source local" `
+    -WorkingDirectory $ProjectRoot
+$LinkedinTrigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At "20:05"
+
+Register-ScheduledTask `
+    -TaskName "AIML_Discipline_WeeklyLinkedIn" `
+    -Action $LinkedinAction `
+    -Trigger $LinkedinTrigger `
+    -Settings $Settings `
+    -Description "Haftalik LinkedIn Build in Public post va HD rasm yuborish" `
+    -Force | Out-Null
+
+Write-Host "   4) AIML_Discipline_WeeklyLinkedIn -> Har yakshanba soat 20:05 da (post matni + HD rasm)"
