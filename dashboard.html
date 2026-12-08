@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI/ML 228 Kunlik O'quv Xaritasi — Shahzod</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-active: #1e3a5f;
+      --border: #334155;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 28px 18px 60px;
+    }
+    .container { max-width: 1050px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.12);
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .where-pill {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 1.6rem; font-weight: 700; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); }
+    .stat-value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .today-card {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+    .today-card h2 { font-size: 1.1rem; color: var(--accent); margin-bottom: 8px; }
+    .today-card p { margin: 6px 0; font-size: 0.95rem; }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .stage-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .stage-card.active-stage {
+      border: 2px solid var(--accent);
+      background: linear-gradient(180deg, rgba(30, 58, 95, 0.55), var(--card));
+    }
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .stage-range { font-size: 0.85rem; color: var(--muted); }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-current { background: rgba(56, 189, 248, 0.2); color: var(--accent); border: 1px solid var(--accent); }
+    .badge-done { background: rgba(34, 197, 94, 0.2); color: var(--green); border: 1px solid var(--green); }
+    .badge-upcoming { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
+    .days-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .day-cell {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .day-cell.done {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--green);
+      color: #86efac;
+    }
+    .day-cell.current {
+      background: var(--accent);
+      border-color: #fff;
+      color: #0f172a;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+      transform: scale(1.08);
+    }
+    .legend {
+      display: flex;
+      gap: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 18px 0 12px;
+    }
+    .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="where-pill">📍 Hozirgi manzilingiz: 1-bosqich: Python va Matematik Poydevor</span>
+          <h1>🚀 Data Science, ML & AI — Shaxsiy O'quv Paneli</h1>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Joriy Bosqich Ichida</div>
+          <div class="stat-value">1-bosqich (2/30-kun)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Umumiy Kun</div>
+          <div class="stat-value">2-kun / 228</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">🔥 Uzluksiz Streak</div>
+          <div class="stat-value" style="color: var(--amber);">1 kun</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">📊 Umumiy Bajarildi</div>
+          <div class="stat-value" style="color: var(--green);">1 kun (0.4%)</div>
+        </div>
+      </div>
+
+      <div class="progress-track" style="height: 14px;">
+        <div class="progress-fill" style="width: 1.0%"></div>
+      </div>
+
+      <div class="today-card">
+        <h2>🎯 Navbatdagi vazifa: 2-kun — 1-hafta: Python asoslari va Chiziqli Algebra</h2>
+        <p>💻 <strong>1-qism:</strong> Python (1.5 soat): Shart operatorlari (if, elif, else) va mantiqiy amallar (and, or, not).</p>
+        <p>📐 <strong>2-qism:</strong> Matematika (1 soat): Skalyar ko&#x27;paytma (Dot product) va uning geometrik ma&#x27;nosi (vektorlar orasidagi burchak).</p>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background: rgba(34,197,94,0.5); border:1px solid #22c55e;"></span>Bajarilgan kunlar (sichqonchani olib borsangiz mavzu chiqadi)</span>
+      <span><span class="dot" style="background: #38bdf8;"></span>Hozirgi navbatdagi kun (2-kun)</span>
+      <span><span class="dot" style="background: #0f172a; border:1px solid #334155;"></span>Kelgusi kunlar</span>
+    </div>
+
+    
+            <div class="stage-card active-stage">
+              <div class="stage-header">
+                <div>
+                  <h3>1-bosqich: Python va Matematik Poydevor</h3>
+                  <span class="stage-range">1–30-kunlar (1/30 kun bajarildi)</span>
+                </div>
+                <span class="badge badge-current">📍 HOZIR SHU BOSQICHDASIZ</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 3.3%"></div>
+              </div>
+              <div class="days-grid"><div class="day-cell done" title="1-kun | 1-hafta: Python asoslari va Chiziqli Algebra
+• Python (1.5 soat): Muhitni sozlash (VS Code, Jupyter Notebook). O&#x27;zgaruvchilar, ma&#x27;lumot turlari (int, float, str, bool).
+• Matematika (1 soat): Skalyar, vektor va matritsa tushunchalari. Vektorlarni qo&#x27;shish va skalyarga ko&#x27;paytirish.
+✅ Bajarilgan: 2026-12-08 (1-bosqich/1-dars.py)">1</div><div class="day-cell current" title="🎯 NAVBATDAGI DARS:
+2-kun | 1-hafta: Python asoslari va Chiziqli Algebra
+• Python (1.5 soat): Shart operatorlari (if, elif, else) va mantiqiy amallar (and, or, not).
+• Matematika (1 soat): Skalyar ko&#x27;paytma (Dot product) va uning geometrik ma&#x27;nosi (vektorlar orasidagi burchak).">2</div><div class="day-cell" title="3-kun | 1-hafta: Python asoslari va Chiziqli Algebra
+• Python (1.5 soat): Sikllar: for va while, break, continue, range().
+• Matematika (1 soat): Matritsalar ustida amallar: qo&#x27;shish, ayirish va transponirlash (Transpose).">3</div><div class="day-cell" title="4-kun | 1-hafta: Python asoslari va Chiziqli Algebra
+• Python (1.5 soat): Ma&#x27;lumot tuzilmalari (1-qism): List va Tuple, indekslash va kesish (slicing).
+• Matematika (1 soat): Matritsalarni ko&#x27;paytirish qoidalari (Matrix multiplication) — neyron tarmoqlarning asosi.">4</div><div class="day-cell" title="5-kun | 1-hafta: Python asoslari va Chiziqli Algebra
+• Python (1.5 soat): Ma&#x27;lumot tuzilmalari (2-qism): Dictionary (lug&#x27;atlar) va Set (to&#x27;plamlar).
+• Matematika (1 soat): Birlik matritsa (Identity matrix) va teskari matritsa (Inverse matrix) tushunchasi.">5</div><div class="day-cell" title="6-kun | 1-hafta: Python asoslari va Chiziqli Algebra
+• Python (1.5 soat): Funksiyalar (def), parametrlar, return, lambda funksiyalar, List comprehension.
+• Matematika (1 soat): Xos qiymatlar va xos vektorlar (Eigenvalues &amp; Eigenvectors) — PCA algoritmi uchun asos.">6</div><div class="day-cell" title="7-kun | 1-hafta: Python asoslari va Chiziqli Algebra
+• Amaliyot (1.5 soat): 10 ta algoritmik masala yechish (raqamlar yig&#x27;indisi, palindrom, lug&#x27;at bilan ishlash).
+• Matematika (1 soat): Haftalik mavzularni takrorlash va 3Blue1Brown videolarini ko&#x27;rish.">7</div><div class="day-cell" title="8-kun | 2-hafta: OOP, Git va Matematik Analiz (Calculus)
+• Python (1.5 soat): Modullar va kutubxonalar (import, math, random, datetime). Virtual muhit (venv).
+• Matematika (1 soat): Funksiyalar va limitlar tushunchasi. Chiziqli va nochiziqli funksiyalar grafiklari.">8</div><div class="day-cell" title="9-kun | 2-hafta: OOP, Git va Matematik Analiz (Calculus)
+• Python (1.5 soat): Fayllar bilan ishlash (.txt, .csv, .json o&#x27;qish va yozish), try-except xatoliklarni ushlash.
+• Matematika (1 soat): Hosila (Derivative) tushunchasi: funksiyaning o&#x27;zgarish tezligi va urinma chiziq qiyaligi.">9</div><div class="day-cell" title="10-kun | 2-hafta: OOP, Git va Matematik Analiz (Calculus)
+• Python (1.5 soat): OOP (1-qism): Class, Object, __init__ konstruktori, atribut va metodlar.
+• Matematika (1 soat): Murakkab funksiya hosilasi — Zanjir qoidasi (Chain Rule). Backpropagation uchun asos.">10</div><div class="day-cell" title="11-kun | 2-hafta: OOP, Git va Matematik Analiz (Calculus)
+• Python (1.5 soat): OOP (2-qism): Merosxo&#x27;rlik (Inheritance) va Polimorfizm.
+• Matematika (1 soat): Qisman hosilalar (Partial derivatives) — ko&#x27;p o&#x27;zgaruvchili funksiyalar bilan ishlash.">11</div><div class="day-cell" title="12-kun | 2-hafta: OOP, Git va Matematik Analiz (Calculus)
+• Vositalar (1.5 soat): Git va GitHub: init, add, commit, push, pull, branch buyruqlari.
+• Matematika (1 soat): Gradient vektori nima va u qayerga yo&#x27;nalgan bo&#x27;ladi?">12</div><div class="day-cell" title="13-kun | 2-hafta: OOP, Git va Matematik Analiz (Calculus)
+• Vositalar (1.5 soat): Loyihani GitHub&#x27;ga yuklash, README.md va .gitignore fayllarini to&#x27;g&#x27;ri yozish.
+• Matematika (1 soat): Gradient Descent (Gradient tushish) algoritmi mantiqi — xatolik funksiyasini minimallashtirish.">13</div><div class="day-cell" title="14-kun | 2-hafta: OOP, Git va Matematik Analiz (Calculus)
+• Amaliyot (1.5 soat): OOP yordamida oddiy tizim (Talabalar yoki Kutubxona boshqaruvi) yozib, GitHub&#x27;ga joylash.
+• Matematika (1 soat): Gradient Descent&#x27;ni qog&#x27;ozda kichik misol bilan hisoblab ko&#x27;rish.">14</div><div class="day-cell" title="15-kun | 3-hafta: Ehtimollar Nazariyasi va Statistika
+• Python (1 soat): random va statistics modullari yordamida tajribalar o&#x27;tkazish (tanga tashlash simulyatsiyasi).
+• Matematika (1.5 soat): Tasodifiy hodisalar, ehtimollik asoslari, kombinatorika elementlari.">15</div><div class="day-cell" title="16-kun | 3-hafta: Ehtimollar Nazariyasi va Statistika
+• Python (1 soat): O&#x27;rta arifmetik va dispersiyani noldan (kutubxonasiz) hisoblovchi funksiyalar yozish.
+• Matematika (1.5 soat): Tasviriy statistika (Descriptive Statistics): Mean, Median, Mode.">16</div><div class="day-cell" title="17-kun | 3-hafta: Ehtimollar Nazariyasi va Statistika
+• Python (1 soat): Ma&#x27;lumotlar tarqoqligini kod orqali tahlil qilish.
+• Matematika (1.5 soat): Tarqoqlik o&#x27;lchovlari: Range, Dispersiya (Variance) va Standart og&#x27;ish (Standard Deviation).">17</div><div class="day-cell" title="18-kun | 3-hafta: Ehtimollar Nazariyasi va Statistika
+• Python (1 soat): Shartli ehtimollikni kichik dataset misolida Python&#x27;da tekshirish.
+• Matematika (1.5 soat): Shartli ehtimollik (Conditional Probability) va Bayes teoremasi (Naive Bayes asosi).">18</div><div class="day-cell" title="19-kun | 3-hafta: Ehtimollar Nazariyasi va Statistika
+• Python (1 soat): Normal taqsimotga ega tasodifiy sonlar generatsiya qilish.
+• Matematika (1.5 soat): Ehtimollik taqsimotlari: Bernoulli, Binomial va Normal (Gauss) taqsimoti (68-95-99.7 qoidasi).">19</div><div class="day-cell" title="20-kun | 3-hafta: Ehtimollar Nazariyasi va Statistika
+• Python (1 soat): Ikki o&#x27;zgaruvchi orasidagi bog&#x27;liqlikni kod orqali hisoblash.
+• Matematika (1.5 soat): Kovariatsiya va Korrelyatsiya (Pearson correlation) — o&#x27;zgaruvchilar orasidagi bog&#x27;liqlik kuchi.">20</div><div class="day-cell" title="21-kun | 3-hafta: Ehtimollar Nazariyasi va Statistika
+• Amaliyot (1 soat): Kichik CSV faylni kutubxonalarsiz (faqat sof Python bilan) tahlil qilish.
+• Matematika (1.5 soat): Gipotezalarni tekshirish asoslari: Null gipoteza (H0) va p-value nima?">21</div><div class="day-cell" title="22-kun | 4-hafta: NumPy ko&#x27;prik bosqichi va Yakuniy Loyiha
+• NumPy asoslari: ndarray yaratish, shape, dtype, reshape.
+• Amaliyot: Massivlarni indekslash va kesish mashqlari (2.5–3 soat).">22</div><div class="day-cell" title="23-kun | 4-hafta: NumPy ko&#x27;prik bosqichi va Yakuniy Loyiha
+• Vektorizatsiya va Broadcasting qoidasi.
+• Amaliyot: Python for sikli va NumPy vektor amallari tezligini solishtirish (%timeit).">23</div><div class="day-cell" title="24-kun | 4-hafta: NumPy ko&#x27;prik bosqichi va Yakuniy Loyiha
+• NumPy&#x27;da Chiziqli Algebra: np.dot(), @ operatori, np.linalg.inv(), np.linalg.eig().
+• Amaliyot: 1-haftadagi matritsa misollarini NumPy&#x27;da qayta yechib tekshirish.">24</div><div class="day-cell" title="25-kun | 4-hafta: NumPy ko&#x27;prik bosqichi va Yakuniy Loyiha
+• NumPy&#x27;da Statistika: np.mean(), np.std(), np.percentile(), np.corrcoef(), np.random.
+• Amaliyot: Tasodifiy dataset generatsiya qilib statistik tahlil o&#x27;tkazish.">25</div><div class="day-cell" title="26-kun | 4-hafta: NumPy ko&#x27;prik bosqichi va Yakuniy Loyiha
+• Gradient Descent algoritmini matematik va kod ko&#x27;rinishida loyihalash.
+• Amaliy mashg&#x27;ulot: Gradient Descent algoritmini sof Python va NumPy&#x27;da noldan yozish.">26</div><div class="day-cell" title="27-kun | 4-hafta: NumPy ko&#x27;prik bosqichi va Yakuniy Loyiha
+• Mini-loyiha (1-kun): Noldan Chiziqli Regressiya (Linear Regression from Scratch).
+• Scikit-learn ishlatmasdan, faqat NumPy va matematika yordamida bashorat qiluvchi model yozish.">27</div><div class="day-cell" title="28-kun | 4-hafta: NumPy ko&#x27;prik bosqichi va Yakuniy Loyiha
+• Mini-loyiha (2-kun): Modelni baholash va optimallashtirish.
+• Modelni sinov ma&#x27;lumotlarida tekshirish, xatolikni (MSE) hisoblash, kodni tozalash.">28</div><div class="day-cell" title="29-kun | 4-hafta: NumPy ko&#x27;prik bosqichi va Yakuniy Loyiha
+• Portfolio rasmiylashtirish va hujjatlashtirish.
+• Mini-loyihani chiroyli README.md (formulalar va tushuntirishlar bilan) GitHub&#x27;ga joylash.">29</div><div class="day-cell" title="30-kun | 4-hafta: NumPy ko&#x27;prik bosqichi va Yakuniy Loyiha
+• 1-bosqich sarhisobi: O&#x27;zlashtirilmagan mavzularni ko&#x27;zdan kechirish.
+• 2-bosqich (Pandas, Vizualizatsiya, SQL) uchun muhitni tayyorlash.">30</div></div>
+            </div>
+            
+            <div class="stage-card">
+              <div class="stage-header">
+                <div>
+                  <h3>2-bosqich: Data Analysis (Pandas, Vizualizatsiya, SQL)</h3>
+                  <span class="stage-range">31–60-kunlar (0/30 kun bajarildi)</span>
+                </div>
+                <span class="badge badge-upcoming">⏳ NAVBATDA</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 0.0%"></div>
+              </div>
+              <div class="days-grid"><div class="day-cell" title="31-kun | 5-hafta: Pandas asoslari va Jadvallar bilan ishlash
+• Pandas muhiti, Series va DataFrame tuzilmasi. CSV, Excel va JSON fayllarni o&#x27;qish (read_csv) va saqlash.
+• Kaggle&#x27;dan kichik jadval yuklab olish, head(), info(), describe() bilan dastlabki ko&#x27;rik o&#x27;tkazish.">31</div><div class="day-cell" title="32-kun | 5-hafta: Pandas asoslari va Jadvallar bilan ishlash
+• Ma&#x27;lumotlarni tanlash va kesish: loc[] va iloc[] farqlari, shartli filtrlash (&amp;, |, isin(), query()).
+• Murakkab mantiqiy shartlar bo&#x27;yicha mijozlar yoki mahsulotlar ro&#x27;yxatini ajratib olish.">32</div><div class="day-cell" title="33-kun | 5-hafta: Pandas asoslari va Jadvallar bilan ishlash
+• Yangi ustunlar yaratish, o&#x27;chirish (drop), nomini o&#x27;zgartirish (rename), saralash (sort_values).
+• Mavjud ustunlardan yangi hisob-kitob ustunlari (masalan, foyda marjasi) hosil qilish.">33</div><div class="day-cell" title="34-kun | 5-hafta: Pandas asoslari va Jadvallar bilan ishlash
+• Guruhlash va agregatsiya: groupby(), agg(), bir nechta metrikalarni bir vaqtda hisoblash.
+• Hududlar va toifalar kesimida o&#x27;rtacha savdo, maksimal va minimal ko&#x27;rsatkichlarni topish.">34</div><div class="day-cell" title="35-kun | 5-hafta: Pandas asoslari va Jadvallar bilan ishlash
+• Jadvallarni birlashtirish: merge() (inner, left, right, outer), concat() va pivot_table().
+• Bir nechta alohida CSV fayllarni (buyurtmalar, mijozlar, mahsulotlar) bitta jadvalga birlashtirish.">35</div><div class="day-cell" title="36-kun | 5-hafta: Pandas asoslari va Jadvallar bilan ishlash
+• Matnli (.str) va vaqtli (pd.to_datetime, .dt) ustunlar bilan ishlash.
+• Sanalardan yil, oy, hafta kunini ajratib olib, oylik dinamikani hisoblash.">36</div><div class="day-cell" title="37-kun | 5-hafta: Pandas asoslari va Jadvallar bilan ishlash
+• Haftalik amaliyot: apply() va map() funksiyalari yordamida maxsus transformatsiyalar yozish.
+• E-commerce savdo datasetini boshidan oxirigacha Pandas&#x27;da tahlil qilib, 10 ta biznes savolga javob topish.">37</div><div class="day-cell" title="38-kun | 6-hafta: Data Cleaning — Ma&#x27;lumotlarni tozalash
+• Yetishmayotgan qiymatlarni (NaN, None) aniqlash: isna(), isnull(), foizini hisoblash.
+• Datasetdagi bo&#x27;sh kataklar xaritasini tuzish va sabablarini tahlil qilish.">38</div><div class="day-cell" title="39-kun | 6-hafta: Data Cleaning — Ma&#x27;lumotlarni tozalash
+• Bo&#x27;sh qiymatlarni bartaraf etish: dropna() va fillna() (Mean, Median, Mode bilan to&#x27;ldirish).
+• Guruhlar bo&#x27;yicha (masalan, har bir kasbning o&#x27;rtacha maoshi bilan) bo&#x27;sh joylarni to&#x27;ldirish.">39</div><div class="day-cell" title="40-kun | 6-hafta: Data Cleaning — Ma&#x27;lumotlarni tozalash
+• Dublikatlarni topish va tozalash (duplicated(), drop_duplicates()), ma&#x27;lumot turlarini (astype) to&#x27;g&#x27;rilash.
+• Matn ko&#x27;rinishida saqlangan raqam va valyuta belgilarini tozalab son formatiga o&#x27;tkazish.">40</div><div class="day-cell" title="41-kun | 6-hafta: Data Cleaning — Ma&#x27;lumotlarni tozalash
+• Noodatiy qiymatlar (Outliers) bilan ishlash: IQR (kvartillararo diapazon) va Z-score usullari.
+• Outlier&#x27;larni aniqlash, chegaralash (capping) yoki filtrlash funksiyasini yozish.">41</div><div class="day-cell" title="42-kun | 6-hafta: Data Cleaning — Ma&#x27;lumotlarni tozalash
+• Kategorik ma&#x27;lumotlarni tartiblash: imlo xatolarini tuzatish, kam uchraydigan toifalarni birlashtirish.
+• Shaharlar va kasblar nomidagi turli yozilish shakllarini yagona standartga keltirish.">42</div><div class="day-cell" title="43-kun | 6-hafta: Data Cleaning — Ma&#x27;lumotlarni tozalash
+• Ma&#x27;lumotlar sifatini tekshirish (Data Validation) qoidalari va avtomatlashtirilgan tozalash funksiyalari.
+• Barcha tozalash qadamlarini bitta qayta ishlatiluvchi Python skriptiga jamlash.">43</div><div class="day-cell" title="44-kun | 6-hafta: Data Cleaning — Ma&#x27;lumotlarni tozalash
+• Haftalik amaliyot: Tozalashdan oldingi va keyingi statistik ko&#x27;rsatkichlarni solishtirish.
+• Kaggle&#x27;dagi &#x27;Dirty Cafe Sales&#x27; yoki &#x27;Titanic&#x27; datasetini to&#x27;liq tozalab GitHub&#x27;ga yuklash.">44</div><div class="day-cell" title="45-kun | 7-hafta: Ma&#x27;lumotlarni Vizuallashtirish va EDA
+• Matplotlib asoslari: Figure, Axes, chiziqli grafik (plot), ustunli diagramma (bar), sarlavha va o&#x27;q nomlari.
+• Vaqt bo&#x27;yicha o&#x27;zgarishlarni ko&#x27;rsatuvchi bir nechta chiziqli grafiklarni bitta oynada (subplots) chizish.">45</div><div class="day-cell" title="46-kun | 7-hafta: Ma&#x27;lumotlarni Vizuallashtirish va EDA
+• Taqsimot grafiklari: Gistogramma (hist), KDE plot va Boxplot yordamida ma&#x27;lumot shaklini o&#x27;rganish.
+• Turli guruhlarning taqsimoti va outlier&#x27;larini boxplot orqali solishtirish.">46</div><div class="day-cell" title="47-kun | 7-hafta: Ma&#x27;lumotlarni Vizuallashtirish va EDA
+• Seaborn kutubxonasi: scatterplot, regplot, countplot, violinplot va rang palitralari.
+• Ikki va uch o&#x27;zgaruvchi orasidagi bog&#x27;liqlikni (hue, size parametrlari bilan) chizish.">47</div><div class="day-cell" title="48-kun | 7-hafta: Ma&#x27;lumotlarni Vizuallashtirish va EDA
+• Ko&#x27;p o&#x27;lchamli vizualizatsiya: Korrelyatsiya matritsasi uchun Heatmap va Pairplot.
+• Maqsadli o&#x27;zgaruvchiga (Target) eng kuchli ta&#x27;sir qiluvchi ustunlarni heatmap orqali aniqlash.">48</div><div class="day-cell" title="49-kun | 7-hafta: Ma&#x27;lumotlarni Vizuallashtirish va EDA
+• Exploratory Data Analysis (EDA) metodologiyasi: Univariate, Bivariate va Multivariate tahlil.
+• Har bir grafik ostiga qisqa va aniq tahliliy xulosa (insight) yozish mashqi.">49</div><div class="day-cell" title="50-kun | 7-hafta: Ma&#x27;lumotlarni Vizuallashtirish va EDA
+• Vizual dizayn qoidalari: keraksiz chiziqlarni olib tashlash, to&#x27;g&#x27;ri grafik turini tanlash, PNG/PDF eksport.
+• Oldin chizilgan 5 ta grafikni professional taqdimot darajasida qayta bezash.">50</div><div class="day-cell" title="51-kun | 7-hafta: Ma&#x27;lumotlarni Vizuallashtirish va EDA
+• Haftalik amaliyot: To&#x27;liq EDA Notebook tuzish (savol qo&#x27;yish -&gt; grafik chizish -&gt; javob berish).
+• Uy-joy narxlari yoki bank mijozlari dataseti bo&#x27;yicha to&#x27;liq EDA hisobotini tayyorlash.">51</div><div class="day-cell" title="52-kun | 8-hafta: SQL va Yakuniy Data Analysis Loyihasi
+• SQL asoslari (PostgreSQL / SQLite): SELECT, FROM, WHERE, ORDER BY, LIMIT, DISTINCT.
+• SQLBolt yoki LeetCode&#x27;da dastlabki 15 ta asosiy SQL so&#x27;rov masalasini yechish.">52</div><div class="day-cell" title="53-kun | 8-hafta: SQL va Yakuniy Data Analysis Loyihasi
+• Agregatsiya va guruhlash: COUNT, SUM, AVG, GROUP BY, HAVING hamda CASE WHEN shartlari.
+• Mijozlarni xarid summasiga qarab VIP, O&#x27;rta va Yangi toifalarga ajratuvchi so&#x27;rov yozish.">53</div><div class="day-cell" title="54-kun | 8-hafta: SQL va Yakuniy Data Analysis Loyihasi
+• Jadvallarni bog&#x27;lash: INNER JOIN, LEFT JOIN, RIGHT JOIN, FULL JOIN va UNION.
+• 4–5 ta jadvaldan iborat do&#x27;kon bazasidan buyurtmalar tarixini yig&#x27;ib chiqarish.">54</div><div class="day-cell" title="55-kun | 8-hafta: SQL va Yakuniy Data Analysis Loyihasi
+• Ichki so&#x27;rovlar (Subqueries) va CTE (WITH operatori) yordamida murakkab mantiqni soddalashtirish.
+• O&#x27;rtacha ko&#x27;rsatkichdan yuqori xarid qilgan mijozlarni CTE orqali aniqlash.">55</div><div class="day-cell" title="56-kun | 8-hafta: SQL va Yakuniy Data Analysis Loyihasi
+• Window Functions: OVER(), PARTITION BY, ROW_NUMBER(), RANK(), DENSE_RANK(), LAG(), LEAD().
+• Har bir kategoriyadagi eng ko&#x27;p sotilgan TOP-3 mahsulotni va oylik o&#x27;sish foizini hisoblash.">56</div><div class="day-cell" title="57-kun | 8-hafta: SQL va Yakuniy Data Analysis Loyihasi
+• Python + SQL integratsiyasi: sqlite3 yoki SQLAlchemy orqali bazadan to&#x27;g&#x27;ridan-to&#x27;g&#x27;ri Pandas&#x27;ga o&#x27;qish.
+• SQL&#x27;da og&#x27;ir filtratsiyani bajarib, natijani Python&#x27;da vizuallashtirish.">57</div><div class="day-cell" title="58-kun | 8-hafta: SQL va Yakuniy Data Analysis Loyihasi
+• 2-Bosqich Yakuniy Loyiha: Real biznes bazasi (masalan, Olist E-commerce) tahlili.
+• SQL so&#x27;rovlar + Pandas tozalash + Seaborn grafiklar + biznes tavsiyalar jamlangan loyihani GitHub&#x27;ga joylash.">58</div><div class="day-cell" title="59-kun | 8-hafta: SQL va Yakuniy Data Analysis Loyihasi
+• 2-Bosqich Yakuniy Loyiha: Real biznes bazasi (masalan, Olist E-commerce) tahlili.
+• SQL so&#x27;rovlar + Pandas tozalash + Seaborn grafiklar + biznes tavsiyalar jamlangan loyihani GitHub&#x27;ga joylash.">59</div><div class="day-cell" title="60-kun | 8-hafta: SQL va Yakuniy Data Analysis Loyihasi
+• 2-Bosqich Yakuniy Loyiha: Real biznes bazasi (masalan, Olist E-commerce) tahlili.
+• SQL so&#x27;rovlar + Pandas tozalash + Seaborn grafiklar + biznes tavsiyalar jamlangan loyihani GitHub&#x27;ga joylash.">60</div></div>
+            </div>
+            
+            <div class="stage-card">
+              <div class="stage-header">
+                <div>
+                  <h3>3-bosqich: Klassik Machine Learning (Scikit-learn, Boosting)</h3>
+                  <span class="stage-range">61–116-kunlar (0/56 kun bajarildi)</span>
+                </div>
+                <span class="badge badge-upcoming">⏳ NAVBATDA</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 0.0%"></div>
+              </div>
+              <div class="days-grid"><div class="day-cell" title="61-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• ML turlari (Supervised, Unsupervised). Ma&#x27;lumotni bo&#x27;lish (train_test_split), Data Leakage xatosi.
+• Scikit-learn API tuzilmasi (fit, predict, score) bilan tanishish va birinchi modelni ishga tushirish.">61</div><div class="day-cell" title="62-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• ML turlari (Supervised, Unsupervised). Ma&#x27;lumotni bo&#x27;lish (train_test_split), Data Leakage xatosi.
+• Scikit-learn API tuzilmasi (fit, predict, score) bilan tanishish va birinchi modelni ishga tushirish.">62</div><div class="day-cell" title="63-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Simple &amp; Multiple Linear Regression: Ko&#x27;p o&#x27;zgaruvchili chiziqli regressiya va koeffitsientlar talqini.
+• Talabalar bahosi yoki reklama xarajatlaridan savdoni bashorat qiluvchi model qurish.">63</div><div class="day-cell" title="64-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Simple &amp; Multiple Linear Regression: Ko&#x27;p o&#x27;zgaruvchili chiziqli regressiya va koeffitsientlar talqini.
+• Talabalar bahosi yoki reklama xarajatlaridan savdoni bashorat qiluvchi model qurish.">64</div><div class="day-cell" title="65-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Regressiya metrikalari: MAE, MSE, RMSE, R2 va qoldiqlar (Residuals) tahlili.
+• Turli metrikalarning outlier&#x27;larga sezgirligini amaliy misolda solishtirish.">65</div><div class="day-cell" title="66-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Regressiya metrikalari: MAE, MSE, RMSE, R2 va qoldiqlar (Residuals) tahlili.
+• Turli metrikalarning outlier&#x27;larga sezgirligini amaliy misolda solishtirish.">66</div><div class="day-cell" title="67-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Bias-Variance Tradeoff: Underfitting va Overfitting sabablari. PolynomialFeatures bilan nochiziqli bog&#x27;liqliklar.
+• Daraja (degree) oshgani sayin Train va Test xatoliklarining o&#x27;zgarish grafigini (Learning Curve) chizish.">67</div><div class="day-cell" title="68-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Bias-Variance Tradeoff: Underfitting va Overfitting sabablari. PolynomialFeatures bilan nochiziqli bog&#x27;liqliklar.
+• Daraja (degree) oshgani sayin Train va Test xatoliklarining o&#x27;zgarish grafigini (Learning Curve) chizish.">68</div><div class="day-cell" title="69-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Regularizatsiya: L1 (Lasso), L2 (Ridge) va ElasticNet — ortiqcha og&#x27;irliklarni jazolash mexanizmi.
+• Keraksiz ustunlar koeffitsientini nolga tushirish uchun Lasso regressiyani qo&#x27;llash.">69</div><div class="day-cell" title="70-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Regularizatsiya: L1 (Lasso), L2 (Ridge) va ElasticNet — ortiqcha og&#x27;irliklarni jazolash mexanizmi.
+• Keraksiz ustunlar koeffitsientini nolga tushirish uchun Lasso regressiyani qo&#x27;llash.">70</div><div class="day-cell" title="71-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Amaliy loyiha (Uy narxlarini bashorat qilish): Ma&#x27;lumotlarni tayyorlash, bir nechta regressiya modellarini solishtirish.
+• House Prices datasetida eng past RMSE ko&#x27;rsatkichiga erishish va natijani GitHub&#x27;ga yuklash.">71</div><div class="day-cell" title="72-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Amaliy loyiha (Uy narxlarini bashorat qilish): Ma&#x27;lumotlarni tayyorlash, bir nechta regressiya modellarini solishtirish.
+• House Prices datasetida eng past RMSE ko&#x27;rsatkichiga erishish va natijani GitHub&#x27;ga yuklash.">72</div><div class="day-cell" title="73-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Amaliy loyiha (Uy narxlarini bashorat qilish): Ma&#x27;lumotlarni tayyorlash, bir nechta regressiya modellarini solishtirish.
+• House Prices datasetida eng past RMSE ko&#x27;rsatkichiga erishish va natijani GitHub&#x27;ga yuklash.">73</div><div class="day-cell" title="74-kun | 9–10-haftalar: ML Asoslari va Regressiya Algoritmlari
+• Amaliy loyiha (Uy narxlarini bashorat qilish): Ma&#x27;lumotlarni tayyorlash, bir nechta regressiya modellarini solishtirish.
+• House Prices datasetida eng past RMSE ko&#x27;rsatkichiga erishish va natijani GitHub&#x27;ga yuklash.">74</div><div class="day-cell" title="75-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• Logistic Regression: Sigmoid funksiyasi, ehtimollik chegarasi (Threshold), Log-Loss funksiyasi.
+• Mijozning bank kreditini qaytarish ehtimolini hisoblovchi klassifikator yozish.">75</div><div class="day-cell" title="76-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• Logistic Regression: Sigmoid funksiyasi, ehtimollik chegarasi (Threshold), Log-Loss funksiyasi.
+• Mijozning bank kreditini qaytarish ehtimolini hisoblovchi klassifikator yozish.">76</div><div class="day-cell" title="77-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• Klassifikatsiya metrikalari: Confusion Matrix, Accuracy, Precision, Recall, F1-score, ROC-AUC egri chizig&#x27;i.
+• Tibbiy tashxis va spam filtrida Precision hamda Recall muvozanatini (Threshold tuning) sozlash.">77</div><div class="day-cell" title="78-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• Klassifikatsiya metrikalari: Confusion Matrix, Accuracy, Precision, Recall, F1-score, ROC-AUC egri chizig&#x27;i.
+• Tibbiy tashxis va spam filtrida Precision hamda Recall muvozanatini (Threshold tuning) sozlash.">78</div><div class="day-cell" title="79-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• KNN (K-Nearest Neighbors): Evklid masofasi, K sonini tanlash va Scaling ahamiyati.
+• Turli K qiymatlari uchun model aniqligini tekshirish va qaror chegarasini vizuallashtirish.">79</div><div class="day-cell" title="80-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• KNN (K-Nearest Neighbors): Evklid masofasi, K sonini tanlash va Scaling ahamiyati.
+• Turli K qiymatlari uchun model aniqligini tekshirish va qaror chegarasini vizuallashtirish.">80</div><div class="day-cell" title="81-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• SVM (Support Vector Machines): Ajratuvchi gipertekislik, Margin, Kernel trick (RBF, Polynomial) va Naive Bayes.
+• Nochiziqli ajraladigan ma&#x27;lumotlarda RBF kernel yordamida yuqori aniqlik olish.">81</div><div class="day-cell" title="82-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• SVM (Support Vector Machines): Ajratuvchi gipertekislik, Margin, Kernel trick (RBF, Polynomial) va Naive Bayes.
+• Nochiziqli ajraladigan ma&#x27;lumotlarda RBF kernel yordamida yuqori aniqlik olish.">82</div><div class="day-cell" title="83-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• Decision Trees (Qaror daraxtlari): Entropiya, Gini indeksi, Information Gain va max_depth.
+• Qaror daraxtini vizuallashtirish va qaysi belgilar eng muhimligini (Feature Importance) ko&#x27;rish.">83</div><div class="day-cell" title="84-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• Decision Trees (Qaror daraxtlari): Entropiya, Gini indeksi, Information Gain va max_depth.
+• Qaror daraxtini vizuallashtirish va qaysi belgilar eng muhimligini (Feature Importance) ko&#x27;rish.">84</div><div class="day-cell" title="85-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• Balanssiz ma&#x27;lumotlar (Imbalanced Data): Class weights, Undersampling, Oversampling (SMOTE).
+• Amaliy loyiha: Bank kartalaridagi firibgarlikni (Credit Card Fraud) aniqlash tizimini qurish.">85</div><div class="day-cell" title="86-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• Balanssiz ma&#x27;lumotlar (Imbalanced Data): Class weights, Undersampling, Oversampling (SMOTE).
+• Amaliy loyiha: Bank kartalaridagi firibgarlikni (Credit Card Fraud) aniqlash tizimini qurish.">86</div><div class="day-cell" title="87-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• Balanssiz ma&#x27;lumotlar (Imbalanced Data): Class weights, Undersampling, Oversampling (SMOTE).
+• Amaliy loyiha: Bank kartalaridagi firibgarlikni (Credit Card Fraud) aniqlash tizimini qurish.">87</div><div class="day-cell" title="88-kun | 11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar
+• Balanssiz ma&#x27;lumotlar (Imbalanced Data): Class weights, Undersampling, Oversampling (SMOTE).
+• Amaliy loyiha: Bank kartalaridagi firibgarlikni (Credit Card Fraud) aniqlash tizimini qurish.">88</div><div class="day-cell" title="89-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• Bagging va Random Forest: Bootstrap sampling, ko&#x27;plab daraxtlar ovozi, Out-of-Bag (OOB) baholash.
+• Bitta Decision Tree va Random Forest natijalarini solishtirish, Overfitting kamayishini kuzatish.">89</div><div class="day-cell" title="90-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• Bagging va Random Forest: Bootstrap sampling, ko&#x27;plab daraxtlar ovozi, Out-of-Bag (OOB) baholash.
+• Bitta Decision Tree va Random Forest natijalarini solishtirish, Overfitting kamayishini kuzatish.">90</div><div class="day-cell" title="91-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• Boosting mantiqi va AdaBoost / Gradient Boosting: Ketma-ket xatolarni tuzatib o&#x27;rganish mexanizmi.
+• GradientBoostingClassifier va learning_rate parametrining ta&#x27;sirini o&#x27;rganish.">91</div><div class="day-cell" title="92-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• Boosting mantiqi va AdaBoost / Gradient Boosting: Ketma-ket xatolarni tuzatib o&#x27;rganish mexanizmi.
+• GradientBoostingClassifier va learning_rate parametrining ta&#x27;sirini o&#x27;rganish.">92</div><div class="day-cell" title="93-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• XGBoost: Tezkorlik, o&#x27;rnatilgan regularizatsiya, early_stopping_rounds va bo&#x27;sh qiymatlar bilan ishlash.
+• Katta hajmli jadval datasetida XGBoost modelini o&#x27;qitish va o&#x27;qitish jarayonini kuzatish.">93</div><div class="day-cell" title="94-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• XGBoost: Tezkorlik, o&#x27;rnatilgan regularizatsiya, early_stopping_rounds va bo&#x27;sh qiymatlar bilan ishlash.
+• Katta hajmli jadval datasetida XGBoost modelini o&#x27;qitish va o&#x27;qitish jarayonini kuzatish.">94</div><div class="day-cell" title="95-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• LightGBM va CatBoost: Barg bo&#x27;yicha o&#x27;sish (Leaf-wise) hamda kategorik ustunlar bilan avtomatik ishlash.
+• XGBoost, LightGBM va CatBoost modellarini tezlik va aniqlik bo&#x27;yicha jadvalda solishtirish.">95</div><div class="day-cell" title="96-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• LightGBM va CatBoost: Barg bo&#x27;yicha o&#x27;sish (Leaf-wise) hamda kategorik ustunlar bilan avtomatik ishlash.
+• XGBoost, LightGBM va CatBoost modellarini tezlik va aniqlik bo&#x27;yicha jadvalda solishtirish.">96</div><div class="day-cell" title="97-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• Cross-Validation va Hyperparameter Tuning: K-Fold, StratifiedKFold, GridSearchCV, RandomizedSearchCV, Optuna.
+• Optuna kutubxonasi yordamida LightGBM giperparametrlarini avtomatik optimallashtirish.">97</div><div class="day-cell" title="98-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• Cross-Validation va Hyperparameter Tuning: K-Fold, StratifiedKFold, GridSearchCV, RandomizedSearchCV, Optuna.
+• Optuna kutubxonasi yordamida LightGBM giperparametrlarini avtomatik optimallashtirish.">98</div><div class="day-cell" title="99-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• Model talqini (Explainable AI): SHAP va Permutation Importance — model nega bunday qaror chiqarganini tushuntirish.
+• Amaliy loyiha: Telekom mijozlarining ketib qolishini (Customer Churn) bashorat qilish va SHAP tahlili.">99</div><div class="day-cell" title="100-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• Model talqini (Explainable AI): SHAP va Permutation Importance — model nega bunday qaror chiqarganini tushuntirish.
+• Amaliy loyiha: Telekom mijozlarining ketib qolishini (Customer Churn) bashorat qilish va SHAP tahlili.">100</div><div class="day-cell" title="101-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• Model talqini (Explainable AI): SHAP va Permutation Importance — model nega bunday qaror chiqarganini tushuntirish.
+• Amaliy loyiha: Telekom mijozlarining ketib qolishini (Customer Churn) bashorat qilish va SHAP tahlili.">101</div><div class="day-cell" title="102-kun | 13–14-haftalar: Ansambl Usullari — Gradient Boosting
+• Model talqini (Explainable AI): SHAP va Permutation Importance — model nega bunday qaror chiqarganini tushuntirish.
+• Amaliy loyiha: Telekom mijozlarining ketib qolishini (Customer Churn) bashorat qilish va SHAP tahlili.">102</div><div class="day-cell" title="103-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• Klasterlash (Clustering): K-Means, Elbow usuli, Silhouette Score, DBSCAN va Ierarxik klasterlash.
+• Do&#x27;kon mijozlarini xarid odatlariga ko&#x27;ra segmentlarga (klasterlarga) ajratish.">103</div><div class="day-cell" title="104-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• Klasterlash (Clustering): K-Means, Elbow usuli, Silhouette Score, DBSCAN va Ierarxik klasterlash.
+• Do&#x27;kon mijozlarini xarid odatlariga ko&#x27;ra segmentlarga (klasterlarga) ajratish.">104</div><div class="day-cell" title="105-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• O&#x27;lchamni kamaytirish (Dimensionality Reduction): PCA (Principal Component Analysis) va t-SNE.
+• 100 ta ustunli ma&#x27;lumotni 95% ma&#x27;lumotni saqlagan holda 10 ta komponentga siqish.">105</div><div class="day-cell" title="106-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• O&#x27;lchamni kamaytirish (Dimensionality Reduction): PCA (Principal Component Analysis) va t-SNE.
+• 100 ta ustunli ma&#x27;lumotni 95% ma&#x27;lumotni saqlagan holda 10 ta komponentga siqish.">106</div><div class="day-cell" title="107-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• Feature Engineering: StandardScaler, MinMaxScaler, RobustScaler, OneHotEncoder, TargetEncoder, Binning va log-transformatsiya.
+• Yangi domen xususiyatlari yaratib, modelning F1-score yoki RMSE ko&#x27;rsatkichini yaxshilash.">107</div><div class="day-cell" title="108-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• Feature Engineering: StandardScaler, MinMaxScaler, RobustScaler, OneHotEncoder, TargetEncoder, Binning va log-transformatsiya.
+• Yangi domen xususiyatlari yaratib, modelning F1-score yoki RMSE ko&#x27;rsatkichini yaxshilash.">108</div><div class="day-cell" title="109-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• Feature Engineering: StandardScaler, MinMaxScaler, RobustScaler, OneHotEncoder, TargetEncoder, Binning va log-transformatsiya.
+• Yangi domen xususiyatlari yaratib, modelning F1-score yoki RMSE ko&#x27;rsatkichini yaxshilash.">109</div><div class="day-cell" title="110-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• Scikit-learn Pipeline va ColumnTransformer: Barcha preprocessing va model bosqichlarini birlashtirish, joblib bilan saqlash.
+• Data Leakage&#x27;dan butunlay xoli bo&#x27;lgan toza Pipeline arxitekturasini yozish.">110</div><div class="day-cell" title="111-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• Scikit-learn Pipeline va ColumnTransformer: Barcha preprocessing va model bosqichlarini birlashtirish, joblib bilan saqlash.
+• Data Leakage&#x27;dan butunlay xoli bo&#x27;lgan toza Pipeline arxitekturasini yozish.">111</div><div class="day-cell" title="112-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• 3-Bosqich Yakuniy Loyiha: Kaggle&#x27;ning faol yoki mashhur musobaqasida to&#x27;liq yechim yaratish.
+• EDA -&gt; Feature Engineering -&gt; Pipeline -&gt; CatBoost/XGBoost -&gt; SHAP tahlilini GitHub&#x27;ga joylash.">112</div><div class="day-cell" title="113-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• 3-Bosqich Yakuniy Loyiha: Kaggle&#x27;ning faol yoki mashhur musobaqasida to&#x27;liq yechim yaratish.
+• EDA -&gt; Feature Engineering -&gt; Pipeline -&gt; CatBoost/XGBoost -&gt; SHAP tahlilini GitHub&#x27;ga joylash.">113</div><div class="day-cell" title="114-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• 3-Bosqich Yakuniy Loyiha: Kaggle&#x27;ning faol yoki mashhur musobaqasida to&#x27;liq yechim yaratish.
+• EDA -&gt; Feature Engineering -&gt; Pipeline -&gt; CatBoost/XGBoost -&gt; SHAP tahlilini GitHub&#x27;ga joylash.">114</div><div class="day-cell" title="115-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• 3-Bosqich Yakuniy Loyiha: Kaggle&#x27;ning faol yoki mashhur musobaqasida to&#x27;liq yechim yaratish.
+• EDA -&gt; Feature Engineering -&gt; Pipeline -&gt; CatBoost/XGBoost -&gt; SHAP tahlilini GitHub&#x27;ga joylash.">115</div><div class="day-cell" title="116-kun | 15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline
+• 3-Bosqich Yakuniy Loyiha: Kaggle&#x27;ning faol yoki mashhur musobaqasida to&#x27;liq yechim yaratish.
+• EDA -&gt; Feature Engineering -&gt; Pipeline -&gt; CatBoost/XGBoost -&gt; SHAP tahlilini GitHub&#x27;ga joylash.">116</div></div>
+            </div>
+            
+            <div class="stage-card">
+              <div class="stage-header">
+                <div>
+                  <h3>4-bosqich: Deep Learning (PyTorch, CV, NLP, Transformers)</h3>
+                  <span class="stage-range">117–172-kunlar (0/56 kun bajarildi)</span>
+                </div>
+                <span class="badge badge-upcoming">⏳ NAVBATDA</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 0.0%"></div>
+              </div>
+              <div class="days-grid"><div class="day-cell" title="117-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Perceptron, Multi-Layer Perceptron (MLP), Activation funksiyalar (ReLU, LeakyReLU, Sigmoid, Softmax).
+• PyTorch o&#x27;rnatish (GPU/CPU), torch.Tensor operatsiyalari va NumPy bilan bog&#x27;liqlik.">117</div><div class="day-cell" title="118-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Perceptron, Multi-Layer Perceptron (MLP), Activation funksiyalar (ReLU, LeakyReLU, Sigmoid, Softmax).
+• PyTorch o&#x27;rnatish (GPU/CPU), torch.Tensor operatsiyalari va NumPy bilan bog&#x27;liqlik.">118</div><div class="day-cell" title="119-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Forward propagation, Loss funksiyalar (MSELoss, CrossEntropyLoss) va Backpropagation.
+• PyTorch autograd mexanizmi yordamida avtomatik gradient hisoblashni tekshirish.">119</div><div class="day-cell" title="120-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Forward propagation, Loss funksiyalar (MSELoss, CrossEntropyLoss) va Backpropagation.
+• PyTorch autograd mexanizmi yordamida avtomatik gradient hisoblashni tekshirish.">120</div><div class="day-cell" title="121-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Optimizatorlar: SGD, Momentum, RMSprop, Adam, AdamW va Learning Rate Scheduler.
+• Turli optimizatorlarning yaqinlashish (convergence) tezligini bitta masalada solishtirish.">121</div><div class="day-cell" title="122-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Optimizatorlar: SGD, Momentum, RMSprop, Adam, AdamW va Learning Rate Scheduler.
+• Turli optimizatorlarning yaqinlashish (convergence) tezligini bitta masalada solishtirish.">122</div><div class="day-cell" title="123-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• nn.Module orqali model arxitekturasi yozish, maxsus Dataset va DataLoader (Batching, Shuffling).
+• To&#x27;liq PyTorch Training Loop (train va validation bosqichlari) shablonini yozish.">123</div><div class="day-cell" title="124-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• nn.Module orqali model arxitekturasi yozish, maxsus Dataset va DataLoader (Batching, Shuffling).
+• To&#x27;liq PyTorch Training Loop (train va validation bosqichlari) shablonini yozish.">124</div><div class="day-cell" title="125-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Neyron tarmoqlarda Overfitting&#x27;ga qarshi kurash: Dropout, BatchNorm, Weight Decay va Early Stopping.
+• Chuqur tarmoqda BatchNorm va Dropout qo&#x27;shilganda validation aniqligi o&#x27;sishini kuzatish.">125</div><div class="day-cell" title="126-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Neyron tarmoqlarda Overfitting&#x27;ga qarshi kurash: Dropout, BatchNorm, Weight Decay va Early Stopping.
+• Chuqur tarmoqda BatchNorm va Dropout qo&#x27;shilganda validation aniqligi o&#x27;sishini kuzatish.">126</div><div class="day-cell" title="127-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Amaliy loyiha: Fashion-MNIST yoki jadval ma&#x27;lumotlari uchun MLP klassifikatori yaratish.
+• Model og&#x27;irliklarini (state_dict) saqlash, yuklash va xatolar tahlilini o&#x27;tkazish.">127</div><div class="day-cell" title="128-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Amaliy loyiha: Fashion-MNIST yoki jadval ma&#x27;lumotlari uchun MLP klassifikatori yaratish.
+• Model og&#x27;irliklarini (state_dict) saqlash, yuklash va xatolar tahlilini o&#x27;tkazish.">128</div><div class="day-cell" title="129-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Amaliy loyiha: Fashion-MNIST yoki jadval ma&#x27;lumotlari uchun MLP klassifikatori yaratish.
+• Model og&#x27;irliklarini (state_dict) saqlash, yuklash va xatolar tahlilini o&#x27;tkazish.">129</div><div class="day-cell" title="130-kun | 17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch
+• Amaliy loyiha: Fashion-MNIST yoki jadval ma&#x27;lumotlari uchun MLP klassifikatori yaratish.
+• Model og&#x27;irliklarini (state_dict) saqlash, yuklash va xatolar tahlilini o&#x27;tkazish.">130</div><div class="day-cell" title="131-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Tasvirlarning raqamli ko&#x27;rinishi, Konvolyutsiya (Convolution) amali, Filter/Kernel, Stride, Padding va Pooling.
+• torch.nn.Conv2d va MaxPool2d yordamida noldan oddiy CNN arxitekturasini yozish.">131</div><div class="day-cell" title="132-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Tasvirlarning raqamli ko&#x27;rinishi, Konvolyutsiya (Convolution) amali, Filter/Kernel, Stride, Padding va Pooling.
+• torch.nn.Conv2d va MaxPool2d yordamida noldan oddiy CNN arxitekturasini yozish.">132</div><div class="day-cell" title="133-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Data Augmentation (torchvision.transforms / Albumentations): tasvirlarni aylantirish, kesish, rangini o&#x27;zgartirish.
+• Kam sonli rasmlar datasetini augmentatsiya orqali boyitib, model aniqligini oshirish.">133</div><div class="day-cell" title="134-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Data Augmentation (torchvision.transforms / Albumentations): tasvirlarni aylantirish, kesish, rangini o&#x27;zgartirish.
+• Kam sonli rasmlar datasetini augmentatsiya orqali boyitib, model aniqligini oshirish.">134</div><div class="day-cell" title="135-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Mashhur CNN arxitekturalari: VGG, ResNet (Skip connections mantiqi), EfficientNet va MobileNet.
+• ResNet bloklari nega chuqur tarmoqlarda gradient yo&#x27;qolishini (Vanishing Gradient) hal qilishini o&#x27;rganish.">135</div><div class="day-cell" title="136-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Mashhur CNN arxitekturalari: VGG, ResNet (Skip connections mantiqi), EfficientNet va MobileNet.
+• ResNet bloklari nega chuqur tarmoqlarda gradient yo&#x27;qolishini (Vanishing Gradient) hal qilishini o&#x27;rganish.">136</div><div class="day-cell" title="137-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Transfer Learning: ImageNet&#x27;da o&#x27;qitilgan tayyor modellarni yuklab, oxirgi qatlamlarini (Fine-tuning) qayta o&#x27;qitish.
+• O&#x27;simlik kasalliklari yoki tibbiy rentgen rasmlarini 95%+ aniqlikda klassifikatsiya qilish.">137</div><div class="day-cell" title="138-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Transfer Learning: ImageNet&#x27;da o&#x27;qitilgan tayyor modellarni yuklab, oxirgi qatlamlarini (Fine-tuning) qayta o&#x27;qitish.
+• O&#x27;simlik kasalliklari yoki tibbiy rentgen rasmlarini 95%+ aniqlikda klassifikatsiya qilish.">138</div><div class="day-cell" title="139-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Object Detection (Obyektlarni aniqlash): Bounding box, IoU, mAP metrikasi va YOLOv8 / YOLO11 arxitekturasi.
+• Maxsus dataset belgilash (Roboflow/LabelImg) va YOLO modelini shaxsiy obyektlarni topishga o&#x27;qitish.">139</div><div class="day-cell" title="140-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Object Detection (Obyektlarni aniqlash): Bounding box, IoU, mAP metrikasi va YOLOv8 / YOLO11 arxitekturasi.
+• Maxsus dataset belgilash (Roboflow/LabelImg) va YOLO modelini shaxsiy obyektlarni topishga o&#x27;qitish.">140</div><div class="day-cell" title="141-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Object Detection (Obyektlarni aniqlash): Bounding box, IoU, mAP metrikasi va YOLOv8 / YOLO11 arxitekturasi.
+• Maxsus dataset belgilash (Roboflow/LabelImg) va YOLO modelini shaxsiy obyektlarni topishga o&#x27;qitish.">141</div><div class="day-cell" title="142-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Amaliy loyiha: Real vaqt rejimida kamera yoki videodan obyektlarni aniqlovchi CV tizimi.
+• Loyihani chiroyli demo natijalar (rasm/video misollar) bilan GitHub&#x27;ga joylash.">142</div><div class="day-cell" title="143-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Amaliy loyiha: Real vaqt rejimida kamera yoki videodan obyektlarni aniqlovchi CV tizimi.
+• Loyihani chiroyli demo natijalar (rasm/video misollar) bilan GitHub&#x27;ga joylash.">143</div><div class="day-cell" title="144-kun | 19–20-haftalar: Computer Vision — Kompyuter Ko&#x27;rishi
+• Amaliy loyiha: Real vaqt rejimida kamera yoki videodan obyektlarni aniqlovchi CV tizimi.
+• Loyihani chiroyli demo natijalar (rasm/video misollar) bilan GitHub&#x27;ga joylash.">144</div><div class="day-cell" title="145-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Matnni tozalash, Tokenizatsiya (Word, Subword/BPE), Stopwords, Lemmatizatsiya, Bag of Words va TF-IDF.
+• TF-IDF + Logistic Regression yordamida tezkor yangiliklar klassifikatori (Baseline) yaratish.">145</div><div class="day-cell" title="146-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Matnni tozalash, Tokenizatsiya (Word, Subword/BPE), Stopwords, Lemmatizatsiya, Bag of Words va TF-IDF.
+• TF-IDF + Logistic Regression yordamida tezkor yangiliklar klassifikatori (Baseline) yaratish.">146</div><div class="day-cell" title="147-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Word Embeddings: So&#x27;zlarning ma&#x27;no vektorlari — Word2Vec, GloVe, Cosine Similarity va nn.Embedding.
+• Vektorlar fazosida o&#x27;xshash ma&#x27;noli so&#x27;zlarni topish va vektor arifmetikasini sinash.">147</div><div class="day-cell" title="148-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Word Embeddings: So&#x27;zlarning ma&#x27;no vektorlari — Word2Vec, GloVe, Cosine Similarity va nn.Embedding.
+• Vektorlar fazosida o&#x27;xshash ma&#x27;noli so&#x27;zlarni topish va vektor arifmetikasini sinash.">148</div><div class="day-cell" title="149-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Ketma-ketlik neyron tarmoqlari: RNN, LSTM (Long Short-Term Memory) va GRU arxitekturalari.
+• PyTorch&#x27;da Bidirectional LSTM modelini yozib, kino sharhlari (IMDB) sentimentini aniqlash.">149</div><div class="day-cell" title="150-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Ketma-ketlik neyron tarmoqlari: RNN, LSTM (Long Short-Term Memory) va GRU arxitekturalari.
+• PyTorch&#x27;da Bidirectional LSTM modelini yozib, kino sharhlari (IMDB) sentimentini aniqlash.">150</div><div class="day-cell" title="151-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Seq2Seq (Sequence-to-Sequence) modellari va dastlabki Attention mexanizmi g&#x27;oyasi.
+• Matn generatsiyasi yoki oddiy tarjima modeli ustida tajriba o&#x27;tkazish.">151</div><div class="day-cell" title="152-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Seq2Seq (Sequence-to-Sequence) modellari va dastlabki Attention mexanizmi g&#x27;oyasi.
+• Matn generatsiyasi yoki oddiy tarjima modeli ustida tajriba o&#x27;tkazish.">152</div><div class="day-cell" title="153-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Seq2Seq (Sequence-to-Sequence) modellari va dastlabki Attention mexanizmi g&#x27;oyasi.
+• Matn generatsiyasi yoki oddiy tarjima modeli ustida tajriba o&#x27;tkazish.">153</div><div class="day-cell" title="154-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Amaliy loyiha: O&#x27;zbek yoki ingliz tilidagi matnlarni toifalovchi va hissiyotini aniqlovchi NLP modeli.
+• TF-IDF va LSTM natijalarini solishtirib, tahlilini GitHub&#x27;ga joylash.">154</div><div class="day-cell" title="155-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Amaliy loyiha: O&#x27;zbek yoki ingliz tilidagi matnlarni toifalovchi va hissiyotini aniqlovchi NLP modeli.
+• TF-IDF va LSTM natijalarini solishtirib, tahlilini GitHub&#x27;ga joylash.">155</div><div class="day-cell" title="156-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Amaliy loyiha: O&#x27;zbek yoki ingliz tilidagi matnlarni toifalovchi va hissiyotini aniqlovchi NLP modeli.
+• TF-IDF va LSTM natijalarini solishtirib, tahlilini GitHub&#x27;ga joylash.">156</div><div class="day-cell" title="157-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Amaliy loyiha: O&#x27;zbek yoki ingliz tilidagi matnlarni toifalovchi va hissiyotini aniqlovchi NLP modeli.
+• TF-IDF va LSTM natijalarini solishtirib, tahlilini GitHub&#x27;ga joylash.">157</div><div class="day-cell" title="158-kun | 21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash
+• Amaliy loyiha: O&#x27;zbek yoki ingliz tilidagi matnlarni toifalovchi va hissiyotini aniqlovchi NLP modeli.
+• TF-IDF va LSTM natijalarini solishtirib, tahlilini GitHub&#x27;ga joylash.">158</div><div class="day-cell" title="159-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• &#x27;Attention Is All You Need&#x27;: Query, Key, Value, Scaled Dot-Product Attention, Multi-Head Attention va Positional Encoding.
+• Self-Attention mexanizmini PyTorch&#x27;da noldan kichik kod bilan yozib ko&#x27;rish.">159</div><div class="day-cell" title="160-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• &#x27;Attention Is All You Need&#x27;: Query, Key, Value, Scaled Dot-Product Attention, Multi-Head Attention va Positional Encoding.
+• Self-Attention mexanizmini PyTorch&#x27;da noldan kichik kod bilan yozib ko&#x27;rish.">160</div><div class="day-cell" title="161-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• &#x27;Attention Is All You Need&#x27;: Query, Key, Value, Scaled Dot-Product Attention, Multi-Head Attention va Positional Encoding.
+• Self-Attention mexanizmini PyTorch&#x27;da noldan kichik kod bilan yozib ko&#x27;rish.">161</div><div class="day-cell" title="162-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• Encoder-only (BERT, RoBERTa), Decoder-only (GPT) va Encoder-Decoder (T5) modellari farqi.
+• Har bir arxitektura qaysi vazifa (klassifikatsiya, matn yozish, tarjima) uchun mosligini o&#x27;rganish.">162</div><div class="day-cell" title="163-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• Encoder-only (BERT, RoBERTa), Decoder-only (GPT) va Encoder-Decoder (T5) modellari farqi.
+• Har bir arxitektura qaysi vazifa (klassifikatsiya, matn yozish, tarjima) uchun mosligini o&#x27;rganish.">163</div><div class="day-cell" title="164-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• Hugging Face ekotizimi: transformers, datasets, AutoTokenizer, AutoModel va Trainer API.
+• Hugging Face Hub&#x27;dan tayyor BERT modelini yuklab, matn klassifikatsiyasida sinash.">164</div><div class="day-cell" title="165-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• Hugging Face ekotizimi: transformers, datasets, AutoTokenizer, AutoModel va Trainer API.
+• Hugging Face Hub&#x27;dan tayyor BERT modelini yuklab, matn klassifikatsiyasida sinash.">165</div><div class="day-cell" title="166-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• Hugging Face ekotizimi: transformers, datasets, AutoTokenizer, AutoModel va Trainer API.
+• Hugging Face Hub&#x27;dan tayyor BERT modelini yuklab, matn klassifikatsiyasida sinash.">166</div><div class="day-cell" title="167-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• 4-Bosqich Yakuniy Loyiha: Tayyor Transformer modelini o&#x27;z maxsus datasetida qayta o&#x27;qitish (Fine-tuning).
+• Matn klassifikatsiyasi yoki savol-javob (QA) modelini Fine-tuning qilib, Hugging Face Spaces yoki GitHub&#x27;ga joylash.">167</div><div class="day-cell" title="168-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• 4-Bosqich Yakuniy Loyiha: Tayyor Transformer modelini o&#x27;z maxsus datasetida qayta o&#x27;qitish (Fine-tuning).
+• Matn klassifikatsiyasi yoki savol-javob (QA) modelini Fine-tuning qilib, Hugging Face Spaces yoki GitHub&#x27;ga joylash.">168</div><div class="day-cell" title="169-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• 4-Bosqich Yakuniy Loyiha: Tayyor Transformer modelini o&#x27;z maxsus datasetida qayta o&#x27;qitish (Fine-tuning).
+• Matn klassifikatsiyasi yoki savol-javob (QA) modelini Fine-tuning qilib, Hugging Face Spaces yoki GitHub&#x27;ga joylash.">169</div><div class="day-cell" title="170-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• 4-Bosqich Yakuniy Loyiha: Tayyor Transformer modelini o&#x27;z maxsus datasetida qayta o&#x27;qitish (Fine-tuning).
+• Matn klassifikatsiyasi yoki savol-javob (QA) modelini Fine-tuning qilib, Hugging Face Spaces yoki GitHub&#x27;ga joylash.">170</div><div class="day-cell" title="171-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• 4-Bosqich Yakuniy Loyiha: Tayyor Transformer modelini o&#x27;z maxsus datasetida qayta o&#x27;qitish (Fine-tuning).
+• Matn klassifikatsiyasi yoki savol-javob (QA) modelini Fine-tuning qilib, Hugging Face Spaces yoki GitHub&#x27;ga joylash.">171</div><div class="day-cell" title="172-kun | 23–24-haftalar: Transformer Arxitekturasi va Hugging Face
+• 4-Bosqich Yakuniy Loyiha: Tayyor Transformer modelini o&#x27;z maxsus datasetida qayta o&#x27;qitish (Fine-tuning).
+• Matn klassifikatsiyasi yoki savol-javob (QA) modelini Fine-tuning qilib, Hugging Face Spaces yoki GitHub&#x27;ga joylash.">172</div></div>
+            </div>
+            
+            <div class="stage-card">
+              <div class="stage-header">
+                <div>
+                  <h3>5-bosqich: Kasbiy Ixtisoslashuv (DS / MLOps / GenAI)</h3>
+                  <span class="stage-range">173–228-kunlar (0/56 kun bajarildi)</span>
+                </div>
+                <span class="badge badge-upcoming">⏳ NAVBATDA</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 0.0%"></div>
+              </div>
+              <div class="days-grid"><div class="day-cell" title="173-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">173</div><div class="day-cell" title="174-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">174</div><div class="day-cell" title="175-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">175</div><div class="day-cell" title="176-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">176</div><div class="day-cell" title="177-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">177</div><div class="day-cell" title="178-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">178</div><div class="day-cell" title="179-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">179</div><div class="day-cell" title="180-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">180</div><div class="day-cell" title="181-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">181</div><div class="day-cell" title="182-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">182</div><div class="day-cell" title="183-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">183</div><div class="day-cell" title="184-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">184</div><div class="day-cell" title="185-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">185</div><div class="day-cell" title="186-kun | 1–2-haftalar (Ixtisoslashuv)
+• LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.
+• Murakkab matnlardan tuzilgan ma&#x27;lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish.">186</div><div class="day-cell" title="187-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">187</div><div class="day-cell" title="188-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">188</div><div class="day-cell" title="189-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">189</div><div class="day-cell" title="190-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">190</div><div class="day-cell" title="191-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">191</div><div class="day-cell" title="192-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">192</div><div class="day-cell" title="193-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">193</div><div class="day-cell" title="194-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">194</div><div class="day-cell" title="195-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">195</div><div class="day-cell" title="196-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">196</div><div class="day-cell" title="197-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">197</div><div class="day-cell" title="198-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">198</div><div class="day-cell" title="199-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">199</div><div class="day-cell" title="200-kun | 3–4-haftalar (Ixtisoslashuv)
+• RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.
+• Yuzlab PDF va Word hujjatlar ichidan aniq manba ko&#x27;rsatib javob beruvchi korporativ RAG tizimini qurish.">200</div><div class="day-cell" title="201-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">201</div><div class="day-cell" title="202-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">202</div><div class="day-cell" title="203-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">203</div><div class="day-cell" title="204-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">204</div><div class="day-cell" title="205-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">205</div><div class="day-cell" title="206-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">206</div><div class="day-cell" title="207-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">207</div><div class="day-cell" title="208-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">208</div><div class="day-cell" title="209-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">209</div><div class="day-cell" title="210-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">210</div><div class="day-cell" title="211-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">211</div><div class="day-cell" title="212-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">212</div><div class="day-cell" title="213-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">213</div><div class="day-cell" title="214-kun | 5–6-haftalar (Ixtisoslashuv)
+• Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko&#x27;p bosqichli AI Agentlar.
+• Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma&#x27;lumot qidirib hisobot tuzuvchi AI Agent yaratish.">214</div><div class="day-cell" title="215-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">215</div><div class="day-cell" title="216-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">216</div><div class="day-cell" title="217-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">217</div><div class="day-cell" title="218-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">218</div><div class="day-cell" title="219-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">219</div><div class="day-cell" title="220-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">220</div><div class="day-cell" title="221-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">221</div><div class="day-cell" title="222-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">222</div><div class="day-cell" title="223-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">223</div><div class="day-cell" title="224-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">224</div><div class="day-cell" title="225-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">225</div><div class="day-cell" title="226-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">226</div><div class="day-cell" title="227-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">227</div><div class="day-cell" title="228-kun | 7–8-haftalar (Ixtisoslashuv)
+• LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o&#x27;qitish, RAGAS.
+• Yakuniy GenAI Loyiha: O&#x27;zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to&#x27;liq RAG + AI Agent web-ilovasi.">228</div></div>
+            </div>
+            
+  </div>
+</body>
+</html>

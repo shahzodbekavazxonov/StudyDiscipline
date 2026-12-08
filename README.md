@@ -4,6 +4,29 @@ Ushbu repozitoriy **Data Science, Machine Learning va AI Programming** bo'yicha 
 
 Intizomni (discipline) saqlash uchun maxsus **Telegram Nazoratchi Bot** (`tracker/discipline_bot.py`) ham lokal (Windows Task Scheduler), ham bulutda (**GitHub Actions 24/7**) har kuni faoliyatimni kuzatib boradi.
 
+
+---
+
+<!-- PROGRESS_START -->
+## 📍 Hozirgi Holatim (Jonli Kuzatuv)
+
+- **🏛 Joriy Bosqich:** **1-bosqich: Python va Matematik Poydevor** *(bosqichning 2/30-kuni)*
+- **📅 Joriy Hafta:** 1-hafta: Python asoslari va Chiziqli Algebra
+- **🎯 Navbatdagi Dars:** **2-kun / 228**
+  - 💻 *Python (1.5 soat): Shart operatorlari (if, elif, else) va mantiqiy amallar (and, or, not).*
+  - 📐 *Matematika (1 soat): Skalyar ko'paytma (Dot product) va uning geometrik ma'nosi (vektorlar orasidagi burchak).*
+- **🔥 Uzluksiz Streak:** **1 kun** *(Rekord: 1 kun)*
+- **📊 Umumiy Progress:** `░░░░░░░░░░░░░░░░░░` **1/228 kun (0.4%)**
+
+| Holat | Bosqich | Kunlar | Bajarilishi |
+| :--- | :--- | :---: | :--- |
+| 🟢 **JORIY** | **1-bosqich: Python va Matematik Poydevor** | `1–30` | `░░░░░░░░░░` **1/30** (3%) |
+| ⚪ Navbatda | 2-bosqich: Data Analysis (Pandas, Vizualizatsiya, SQL) | `31–60` | `░░░░░░░░░░` **0/30** (0%) |
+| ⚪ Navbatda | 3-bosqich: Klassik Machine Learning (Scikit-learn, Boosting) | `61–116` | `░░░░░░░░░░` **0/56** (0%) |
+| ⚪ Navbatda | 4-bosqich: Deep Learning (PyTorch, CV, NLP, Transformers) | `117–172` | `░░░░░░░░░░` **0/56** (0%) |
+| ⚪ Navbatda | 5-bosqich: Kasbiy Ixtisoslashuv (DS / MLOps / GenAI) | `173–228` | `░░░░░░░░░░` **0/56** (0%) |
+<!-- PROGRESS_END -->
+
 ---
 
 ## 📅 O'quv Bosqichlari

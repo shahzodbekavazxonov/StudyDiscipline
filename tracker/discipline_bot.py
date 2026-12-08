@@ -10,12 +10,16 @@ import datetime
 import html
 import json
 import os
+import socket
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+from dashboard_gen import STAGES_META, compute_stage_stats, get_stage_for_day, make_ascii_bar, refresh_all_views
 
 # Loyiha ildiz papkasi va fayllar
 TRACKER_DIR = Path(__file__).resolve().parent
@@ -61,6 +65,21 @@ def load_json(path: Path) -> dict:
 
 def save_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if path == PROGRESS_PATH:
+        try:
+            refresh_all_views()
+        except Exception as exc:
+            print(f"⚠️ Ko'rinishlarni yangilashda xatolik: {exc}")
+
+
+MAIN_KEYBOARD = {
+    "keyboard": [
+        [{"text": "📍 Holatim (Bosqich)"}, {"text": "📚 Bugungi dars"}],
+        [{"text": "🗺 Barcha bosqichlar"}, {"text": "✅ Darsni topshirish"}],
+    ],
+    "resize_keyboard": True,
+    "is_persistent": True,
+}
 
 
 def get_lesson_for_day(roadmap: dict, day: int, track: str = "C") -> dict:
@@ -101,7 +120,7 @@ def tg_api_request(token: str, method: str, payload: dict | None = None) -> dict
         raise RuntimeError(f"Internet / ulanish xatosi: {e}") from e
 
 
-def send_telegram_message(text: str) -> bool:
+def send_telegram_message(text: str, with_keyboard: bool = True) -> bool:
     load_env()
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -112,16 +131,16 @@ def send_telegram_message(text: str) -> bool:
         print("---------------------------------------")
         return False
 
-    res = tg_api_request(
-        token,
-        "sendMessage",
-        {
-            "chat_id": chat_id,
-            "text": text,
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-        },
-    )
+    payload: dict = {
+        "chat_id": chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    if with_keyboard:
+        payload["reply_markup"] = MAIN_KEYBOARD
+
+    res = tg_api_request(token, "sendMessage", payload)
     if res.get("ok"):
         print("✅ Telegram xabar muvaffaqiyatli yuborildi!")
         return True
@@ -485,6 +504,194 @@ def cmd_setup(token_arg: str | None) -> None:
     send_telegram_message(welcome)
 
 
+def build_holat_html() -> str:
+    roadmap = load_json(ROADMAP_PATH)
+    progress = load_json(PROGRESS_PATH)
+    today = today_str()
+    current_day = progress.get("current_day", 1)
+    track = progress.get("specialization_track", "C")
+    lesson = get_lesson_for_day(roadmap, current_day, track)
+    cur_stage = get_stage_for_day(current_day)
+    stage_stats = compute_stage_stats(progress)
+    completed_count = len(progress.get("completed_days", []))
+    total_days = roadmap.get("total_days", 228)
+    overall_bar = build_progress_bar(completed_count, total_days)
+
+    day_in_stage = current_day - cur_stage["start"] + 1
+    stage_len = cur_stage["end"] - cur_stage["start"] + 1
+    files_today = detect_today_work(today)
+
+    if progress.get("last_completed_date") == today:
+        today_badge = "✅ Bugungi reja BAJARILGAN"
+    elif files_today:
+        today_badge = f"📝 Kod yozilgan (<code>{html.escape(', '.join(files_today))}</code>) — tasdiqlash kutilmoqda"
+    else:
+        today_badge = "⏳ Bugun hali kod yozilmadi"
+
+    stage_lines = []
+    for st in stage_stats:
+        mini_bar = make_ascii_bar(st["pct"], 8)
+        if st["state"] == "current":
+            stage_lines.append(
+                f"🟢 <b>{st['num']}-bosqich:</b> <code>{mini_bar}</code> <b>{st['done']}/{st['total']}</b> 👈 <i>(Hozir shu yerdasiz)</i>"
+            )
+        elif st["state"] == "done":
+            stage_lines.append(f"✅ <b>{st['num']}-bosqich:</b> <code>{mini_bar}</code> {st['done']}/{st['total']}")
+        else:
+            stage_lines.append(f"⚪ {st['num']}-bosqich: <code>{mini_bar}</code> {st['done']}/{st['total']}")
+
+    stages_block = "\n".join(stage_lines)
+    return (
+        f"📍 <b>HOZIRGI MANZILINGIZ VA HOLATINGIZ</b>\n\n"
+        f"🏛 <b>Bosqich:</b> {html.escape(cur_stage['name'])}\n"
+        f"   └ <i>Bosqichning <b>{day_in_stage}/{stage_len}</b>-kuni (qoldi: {stage_len - day_in_stage + 1} kun)</i>\n"
+        f"📅 <b>Hafta:</b> {html.escape(lesson['week'])}\n"
+        f"🎯 <b>Umumiy kun:</b> <b>{current_day}-kun</b> / {total_days}\n"
+        f"🔥 <b>Streak:</b> {progress.get('streak', 0)} kun (Rekord: {progress.get('longest_streak', 0)} kun)\n"
+        f"📌 <b>Bugungi holat:</b> {today_badge}\n\n"
+        f"📊 <b>Bosqichlar bo'yicha xarita:</b>\n"
+        f"{stages_block}\n\n"
+        f"📈 <b>Umumiy:</b> <code>{overall_bar}</code>"
+    )
+
+
+def build_bugun_html() -> str:
+    roadmap = load_json(ROADMAP_PATH)
+    progress = load_json(PROGRESS_PATH)
+    day = progress.get("current_day", 1)
+    track = progress.get("specialization_track", "C")
+    lesson = get_lesson_for_day(roadmap, day, track)
+    cur_stage = get_stage_for_day(day)
+    return (
+        f"📚 <b>NAVBATDAGI DARS: {day}-KUN / 228</b>\n\n"
+        f"🏛 <b>{html.escape(cur_stage['name'])}</b>\n"
+        f"📅 <i>{html.escape(lesson['week'])}</i>\n\n"
+        f"💻 <b>1-qism:</b>\n{html.escape(lesson['theory'])}\n\n"
+        f"📐 <b>2-qism:</b>\n{html.escape(lesson['practice'])}"
+    )
+
+
+def build_reja_html() -> str:
+    progress = load_json(PROGRESS_PATH)
+    current_day = progress.get("current_day", 1)
+    track = progress.get("specialization_track", "C")
+    track_names = {
+        "A": "A — Data Scientist (Biznes Tahlil va Statistika)",
+        "B": "B — ML Engineer / MLOps",
+        "C": "C — AI Programmer / GenAI & LLM",
+    }
+    lines = ["🗺 <b>TO'LIQ 6 BOSQICHLI YO'L XARITASI</b>\n"]
+    for st in compute_stage_stats(progress):
+        pointer = " 👈 <b>HOZIR SHU YERDASIZ</b>" if st["state"] == "current" else ""
+        icon = "🟢" if st["state"] == "current" else ("✅" if st["state"] == "done" else "⚪")
+        lines.append(
+            f"{icon} <b>{html.escape(st['name'])}</b>\n"
+            f"   Kunlar: <code>{st['start']}–{st['end']}</code> | Bajarildi: <b>{st['done']}/{st['total']}</b>{pointer}\n"
+        )
+    lines.append(
+        f"♾ <b>6-bosqich: Portfolio, Kaggle va Ishga tayyorgarlik</b> (Doimiy)\n\n"
+        f"🎯 <i>5-bosqich uchun tanlangan yo'nalish: {html.escape(track_names.get(track, track))}</i>"
+    )
+    return "\n".join(lines)
+
+
+def register_bot_commands(token: str) -> None:
+    try:
+        tg_api_request(
+            token,
+            "setMyCommands",
+            {
+                "commands": [
+                    {"command": "holat", "description": "📍 Hozir qaysi bosqich va kundaman?"},
+                    {"command": "bugun", "description": "📚 Navbatdagi dars mavzusi"},
+                    {"command": "reja", "description": "🗺 Barcha 6 bosqich xaritasi"},
+                    {"command": "bajarildi", "description": "✅ Bugungi darsni topshirish"},
+                ]
+            },
+        )
+    except Exception as exc:
+        print(f"⚠️ Buyruqlar menyusini o'rnatishda xato: {exc}")
+
+
+def cmd_listen() -> None:
+    """Telegram xabar va tugmalariga 24/7 (kompyuter yoniqligida) javob beruvchi fon xizmati."""
+    load_env()
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    allowed_chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not allowed_chat_id:
+        print("❌ .env ichida TELEGRAM_BOT_TOKEN yoki TELEGRAM_CHAT_ID yo'q.")
+        sys.exit(1)
+
+    # Bitta nusxada ishlashini kafolatlash (localhost port mutex)
+    lock_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        lock_sock.bind(("127.0.0.1", 47821))
+    except OSError:
+        print("ℹ️ Bot listener allaqachon orqa fonda ishlab turibdi.")
+        return
+
+    register_bot_commands(token)
+    print("🤖 Interaktiv Telegram Bot tinglash rejimida ishga tushdi...")
+
+    offset = 0
+    # Eskirib qolgan xabarlarni o'tkazib yuborish
+    try:
+        init_upds = tg_api_request(token, "getUpdates", {"timeout": 1})
+        if init_upds.get("result"):
+            offset = init_upds["result"][-1]["update_id"] + 1
+    except Exception:
+        pass
+
+    while True:
+        try:
+            res = tg_api_request(token, "getUpdates", {"offset": offset, "timeout": 25})
+            for upd in res.get("result", []):
+                offset = upd["update_id"] + 1
+                msg = upd.get("message") or {}
+                chat_id = str((msg.get("chat") or {}).get("id", ""))
+                if chat_id != allowed_chat_id:
+                    continue
+
+                text = (msg.get("text") or "").strip()
+                low = text.lower()
+
+                if low.startswith("/start") or low.startswith("/holat") or "holatim" in low:
+                    send_telegram_message(build_holat_html())
+                elif low.startswith("/bugun") or "bugungi dars" in low:
+                    send_telegram_message(build_bugun_html())
+                elif low.startswith("/reja") or "barcha bosqichlar" in low:
+                    send_telegram_message(build_reja_html())
+                elif low.startswith("/bajarildi") or "topshirish" in low:
+                    today = today_str()
+                    progress = load_json(PROGRESS_PATH)
+                    if progress.get("last_completed_date") == today:
+                        send_telegram_message("✅ Bugungi dars allaqachon bajarilgan va hisobga olingan! 🔥")
+                    else:
+                        files = detect_today_work(today)
+                        if not files:
+                            send_telegram_message(
+                                "⚠️ <b>Papkada bugun yozilgan yangi kod topilmadi!</b>\n\n"
+                                "Avval bugungi dars faylini (<code>.py</code>, <code>.ipynb</code> yoki <code>.sql</code>) "
+                                "yozib saqlang, keyin qayta bosing."
+                            )
+                        else:
+                            roadmap = load_json(ROADMAP_PATH)
+                            done_day, done_msg = mark_today_completed(progress, roadmap, files)
+                            save_json(PROGRESS_PATH, progress)
+                            send_telegram_message(done_msg)
+                            run_git_sync(f"Day {done_day} completed via Telegram")
+                else:
+                    send_telegram_message(
+                        "👇 Pastdagi tugmalardan birini tanlang yoki /holat, /bugun, /reja buyruqlaridan foydalaning:"
+                    )
+        except KeyboardInterrupt:
+            print("🛑 Bot to'xtatildi.")
+            break
+        except Exception as exc:
+            print(f"⚠️ Ulanish kutilmoqda: {exc}")
+            time.sleep(5)
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -495,6 +702,8 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="Kechki nazorat: kod yozilganini tekshirish va ogohlantirish")
     parser.add_argument("--done", action="store_true", help="Bugungi darsni bajarildi deb belgilash")
     parser.add_argument("--status", action="store_true", help="Hozirgi progress va bugungi darsni ko'rish")
+    parser.add_argument("--listen", action="store_true", help="Telegram tugma va buyruqlariga javob berish (fon rejimi)")
+    parser.add_argument("--send-holat", action="store_true", help="Hozirgi bosqich va holat xabarini Telegramga yuborish")
     parser.add_argument("--source", choices=["local", "github"], default="local", help="Qayerdan chaqirilayotgani")
     parser.add_argument("--auto-push", action="store_true", help="Bajarilganda avtomatik git commit & push qilish")
     parser.add_argument("--force", action="store_true", help="Bugun yuborilgan bo'lsa ham qayta yuborish")
@@ -509,7 +718,16 @@ def main() -> None:
         cmd_check(source=args.source, auto_push=args.auto_push, force=args.force)
     elif args.done:
         cmd_done(auto_push=args.auto_push)
+    elif args.listen:
+        cmd_listen()
+    elif args.send_holat:
+        load_env()
+        token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+        if token:
+            register_bot_commands(token)
+        send_telegram_message(build_holat_html())
     else:
+        refresh_all_views()
         cmd_status()
 
 

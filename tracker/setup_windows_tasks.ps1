@@ -56,3 +56,10 @@ Register-ScheduledTask `
 Write-Host "✅ Windows Task Scheduler vazifalari muvaffaqiyatli o'rnatildi!" -ForegroundColor Green
 Write-Host "   1) AIML_Discipline_Remind     -> Har kuni soat $RemindTime da (kompyuter keyinroq yoqilsa ham ishlaydi)"
 Write-Host "   2) AIML_Discipline_NightCheck -> Har kuni soat $CheckTime da (kodlarni tekshiradi va GitHub'ga yuklaydi)"
+
+# 3. Kompyuter yoqilganda interaktiv Telegram botni (tugmalar javob berishi uchun) orqa fonda ishga tushirish
+$StartupDir = [Environment]::GetFolderPath("Startup")
+$VbsPath = Join-Path $StartupDir "AIML_Discipline_Listener.vbs"
+$VbsContent = "Set WshShell = CreateObject(""WScript.Shell"")`r`nWshShell.CurrentDirectory = ""$ProjectRoot""`r`nWshShell.Run """"""$Runner"""" """"$BotScript"""" --listen"", 0, False`r`n"
+Set-Content -Path $VbsPath -Value $VbsContent -Encoding ASCII
+Write-Host "   3) Interaktiv Bot Listener    -> Windows yonganda avtomatik orqa fonda ishga tushadi ($VbsPath)"
