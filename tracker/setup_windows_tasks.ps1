@@ -57,9 +57,35 @@ Write-Host "✅ Windows Task Scheduler vazifalari muvaffaqiyatli o'rnatildi!" -F
 Write-Host "   1) AIML_Discipline_Remind     -> Har kuni soat $RemindTime da (kompyuter keyinroq yoqilsa ham ishlaydi)"
 Write-Host "   2) AIML_Discipline_NightCheck -> Har kuni soat $CheckTime da (kodlarni tekshiradi va GitHub'ga yuklaydi)"
 
-# 3. Kompyuter yoqilganda interaktiv Telegram botni (tugmalar javob berishi uchun) orqa fonda ishga tushirish
+# 3. Interaktiv Telegram Bot Listener (tugmalar va /holat buyrug'i doim javob berishi uchun)
+$ListenSettings = New-ScheduledTaskSettingsSet `
+    -AllowStartIfOnBatteries `
+    -DontStopIfGoingOnBatteries `
+    -StartWhenAvailable `
+    -ExecutionTimeLimit ([TimeSpan]::Zero) `
+    -MultipleInstances IgnoreNew
+
+$ListenAction = New-ScheduledTaskAction `
+    -Execute $Runner `
+    -Argument "`"$BotScript`" --listen" `
+    -WorkingDirectory $ProjectRoot
+$ListenTrigger = New-ScheduledTaskTrigger `
+    -Once `
+    -At (Get-Date).Date `
+    -RepetitionInterval (New-TimeSpan -Minutes 15)
+
+Register-ScheduledTask `
+    -TaskName "AIML_Discipline_BotListener" `
+    -Action $ListenAction `
+    -Trigger $ListenTrigger `
+    -Settings $ListenSettings `
+    -Description "Interaktiv AI/ML Telegram bot (Holatim va tugmalar uchun fon xizmati)" `
+    -Force | Out-Null
+
+Start-ScheduledTask -TaskName "AIML_Discipline_BotListener"
+
 $StartupDir = [Environment]::GetFolderPath("Startup")
 $VbsPath = Join-Path $StartupDir "AIML_Discipline_Listener.vbs"
 $VbsContent = "Set WshShell = CreateObject(""WScript.Shell"")`r`nWshShell.CurrentDirectory = ""$ProjectRoot""`r`nWshShell.Run """"""$Runner"""" """"$BotScript"""" --listen"", 0, False`r`n"
 Set-Content -Path $VbsPath -Value $VbsContent -Encoding ASCII
-Write-Host "   3) Interaktiv Bot Listener    -> Windows yonganda avtomatik orqa fonda ishga tushadi ($VbsPath)"
+Write-Host "   3) AIML_Discipline_BotListener -> Orqa fonda doimiy ishga tushirildi (Telegram tugmalari faol!)"
