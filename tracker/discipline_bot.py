@@ -150,8 +150,40 @@ def send_telegram_message(text: str, with_keyboard: bool = True) -> bool:
     return False
 
 
+TEMPLATE_BOILERPLATE_PREFIXES = (
+    "# ====",
+    "# 🎯 ",
+    "# 📅 ",
+    "# 💻 1-QISM:",
+    "# 📐 2-QISM:",
+    "# --- 1-QISM:",
+    "# --- 2-QISM:",
+    "# 1-mashq:",
+    "# 2-mashq:",
+    "# Formulani yoki tushunchani kod orqali tekshiring:",
+)
+
+
 def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def is_file_untouched_or_empty(fpath: Path, starter_hashes: dict[str, str], rel_path: str) -> bool:
+    """Fayl bo'sh ekanini yoki shablondan beri ichiga birorta kod yozilmaganini tekshiradi."""
+    try:
+        if not fpath.exists() or fpath.stat().st_size == 0:
+            return True
+        if rel_path in starter_hashes and file_sha256(fpath) == starter_hashes[rel_path]:
+            return True
+        text = fpath.read_text(encoding="utf-8", errors="ignore")
+        non_empty = [ln.strip() for ln in text.splitlines() if ln.strip()]
+        if not non_empty:
+            return True
+        if all(any(ln.startswith(pref) for pref in TEMPLATE_BOILERPLATE_PREFIXES) for ln in non_empty):
+            return True
+        return False
+    except OSError:
+        return True
 
 
 def detect_today_work(target_date: str) -> list[str]:
@@ -181,7 +213,7 @@ def detect_today_work(target_date: str) -> list[str]:
                 mtime = datetime.datetime.fromtimestamp(fpath.stat().st_mtime, tz=UZ_TZ)
                 if mtime.strftime("%Y-%m-%d") == target_date:
                     rel = fpath.relative_to(ROOT_DIR).as_posix()
-                    if rel in starter_hashes and file_sha256(fpath) == starter_hashes[rel]:
+                    if is_file_untouched_or_empty(fpath, starter_hashes, rel):
                         continue
                     found.add(rel)
             except OSError:
@@ -217,7 +249,7 @@ def detect_today_work(target_date: str) -> list[str]:
                         continue
                     if Path(rel).suffix.lower() in STUDY_EXTENSIONS:
                         local_p = ROOT_DIR / rel
-                        if rel in starter_hashes and local_p.exists() and file_sha256(local_p) == starter_hashes[rel]:
+                        if local_p.exists() and is_file_untouched_or_empty(local_p, starter_hashes, rel):
                             continue
                         found.add(rel)
         except OSError:
@@ -272,65 +304,105 @@ def run_git_sync(commit_message: str, files_to_add: list[str] | None = None) -> 
         return False
 
 
+def _open_in_vscode(file_path: Path) -> bool:
+    try:
+        subprocess.Popen(
+            ["cmd", "/c", "code", str(ROOT_DIR), str(file_path)],
+            cwd=ROOT_DIR,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return True
+    except OSError:
+        return False
+
+
 def start_lesson_template(open_vscode: bool = True) -> tuple[str, bool, str]:
-    """Bugungi kun uchun dars shablon faylini yaratadi va VS Code'da ochadi."""
+    """
+    Bugungi kun uchun dars shablon faylini yaratadi va VS Code'da ochadi.
+    Himoyalar:
+      1) Bugungi dars allaqachon topshirilgan bo'lsa -> 'Bir kunda faqat bitta dars!' deb yangi fayl ochmaydi.
+      2) Joriy kun fayli allaqachon yaratilgan bo'lsa -> yangi fayl ochmaydi; ichi bo'sh yoki kod borligini aytib o'sha faylni ochadi.
+    """
     roadmap = load_json(ROADMAP_PATH)
     progress = load_json(PROGRESS_PATH)
+    today = today_str()
     day = progress.get("current_day", 1)
     track = progress.get("specialization_track", "C")
     lesson = get_lesson_for_day(roadmap, day, track)
     cur_stage = get_stage_for_day(day)
 
+    # 1-HIMOYA: Bir kunda faqat bitta dars!
+    if progress.get("last_completed_date") == today:
+        completed_list = progress.get("completed_days", [])
+        last_entry = completed_list[-1] if completed_list else {}
+        done_day = last_entry.get("day", max(1, day - 1))
+        done_files = ", ".join(last_entry.get("files", [])) or f"{done_day}-kun"
+        msg = (
+            f"⛔ <b>BIR KUNDA FAQAT BITTA DARS BO'LADI!</b>\n\n"
+            f"✅ Siz bugungi normani allaqachon bajargansiz (<b>{done_day}-kun</b>: <code>{html.escape(done_files)}</code>).\n"
+            f"🔥 Joriy Streak: <b>{progress.get('streak', 1)} kun</b>\n\n"
+            f"📅 Navbatdagi <b>{day}-kun</b> darsi ertaga ochiladi — miyani zo'riqtirmasdan har kuni barqaror ketamiz!"
+        )
+        return "", False, msg
+
     stage_folder = ROOT_DIR / f"{cur_stage['num']}-bosqich"
     stage_folder.mkdir(parents=True, exist_ok=True)
     file_path = stage_folder / f"{day}-dars.py"
     rel_path = file_path.relative_to(ROOT_DIR).as_posix()
+    starter_hashes = progress.get("starter_hashes", {})
 
-    created_new = False
-    if not file_path.exists():
-        template = (
-            f"# ======================================================================\n"
-            f"# 🎯 {day}-KUN | {lesson['stage']}\n"
-            f"# 📅 {lesson['week']} | Sana: {today_str()}\n"
-            f"# ======================================================================\n"
-            f"# 💻 1-QISM: {lesson['theory']}\n"
-            f"# 📐 2-QISM: {lesson['practice']}\n"
-            f"# ======================================================================\n\n"
-            f"# --- 1-QISM: PYTHON / ASOSIY AMALIYOT ---\n"
-            f"# 1-mashq:\n\n\n"
-            f"# 2-mashq:\n\n\n"
-            f"# --- 2-QISM: MATEMATIKA / ALGORITM KODDA ---\n"
-            f"# Formulani yoki tushunchani kod orqali tekshiring:\n\n"
-        )
-        file_path.write_text(template, encoding="utf-8")
-        progress.setdefault("starter_hashes", {})[rel_path] = file_sha256(file_path)
-        save_json(PROGRESS_PATH, progress)
-        created_new = True
+    # 2-HIMOYA: Ikkinchi marta bosilganda yangi fayl ochib yubormaslik va bo'shligini tekshirish!
+    if file_path.exists():
+        vscode_opened = _open_in_vscode(file_path) if open_vscode else False
+        vs_note = " (VS Code'da qayta ochildi)" if vscode_opened else ""
 
-    vscode_opened = False
-    if open_vscode:
-        try:
-            subprocess.Popen(
-                ["cmd", "/c", "code", str(ROOT_DIR), str(file_path)],
-                cwd=ROOT_DIR,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+        if is_file_untouched_or_empty(file_path, starter_hashes, rel_path):
+            msg = (
+                f"⚠️ <b>YANGI FAYL OCHILMADI — OLDINGI FAYL HALI BO'SH!</b>\n\n"
+                f"📄 <code>{html.escape(rel_path)}</code> fayli allaqachon yaratilgan{vs_note}, "
+                f"lekin ichiga hali birorta kod yozilmagan.\n\n"
+                f"✍️ Avval shu fayldagi mashqlarni yozib saqlang (<code>Ctrl+S</code>), keyin <b><code>✅ Topshirish</code></b> bosing!"
             )
-            vscode_opened = True
-        except OSError:
-            vscode_opened = False
+        else:
+            msg = (
+                f"📝 <b>BIR KUNDA BITTA DARS: JORIY FAYLINGIZ OCHILDI!</b>\n\n"
+                f"📄 Siz allaqachon <code>{html.escape(rel_path)}</code> ustida ishlayapsiz{vs_note} "
+                f"(yangi fayl ochilmadi, yozgan kodingiz o'z joyida).\n\n"
+                f"✅ Darsni tugatgan bo'lsangiz, <b><code>✅ Topshirish</code></b> tugmasini bosing!"
+            )
+        return rel_path, False, msg
 
-    status_line = "✨ Yangi shablon fayl yaratildi" if created_new else "📂 Mavjud dars fayli ochildi"
+    # 3-HOLAT: Bugun hali fayl ochilmagan -> yangi shablon yaratamiz
+    template = (
+        f"# ======================================================================\n"
+        f"# 🎯 {day}-KUN | {lesson['stage']}\n"
+        f"# 📅 {lesson['week']} | Sana: {today}\n"
+        f"# ======================================================================\n"
+        f"# 💻 1-QISM: {lesson['theory']}\n"
+        f"# 📐 2-QISM: {lesson['practice']}\n"
+        f"# ======================================================================\n\n"
+        f"# --- 1-QISM: PYTHON / ASOSIY AMALIYOT ---\n"
+        f"# 1-mashq:\n\n\n"
+        f"# 2-mashq:\n\n\n"
+        f"# --- 2-QISM: MATEMATIKA / ALGORITM KODDA ---\n"
+        f"# Formulani yoki tushunchani kod orqali tekshiring:\n\n"
+    )
+    file_path.write_text(template, encoding="utf-8")
+    progress.setdefault("starter_hashes", {})[rel_path] = file_sha256(file_path)
+    save_json(PROGRESS_PATH, progress)
+
+    vscode_opened = _open_in_vscode(file_path) if open_vscode else False
     vs_line = " va <b>VS Code</b>'da ochildi!" if vscode_opened else "!"
     msg = (
         f"▶️ <b>{day}-KUN DARSI BOSHLANDI!</b>\n\n"
-        f"{status_line}{vs_line}\n"
+        f"✨ Yangi shablon fayl yaratildi{vs_line}\n"
         f"📄 <b>Fayl:</b> <code>{html.escape(rel_path)}</code>\n\n"
         f"💻 <b>1-qism:</b> {html.escape(lesson['theory'])}\n"
         f"📐 <b>2-qism:</b> {html.escape(lesson['practice'])}\n\n"
         f"⏱ Diqqatni jamlash uchun <b><code>⏱ Fokus (50 daq)</code></b> tugmasini bosing!"
     )
-    return rel_path, created_new, msg
+    return rel_path, True, msg
 
 
 def apply_streak_freeze() -> str:
