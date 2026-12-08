@@ -1,0 +1,936 @@
+{
+  "title": "Data Science, ML Engineering & AI Programming — To'liq O'quv Yo'l Xaritasi",
+  "total_days": 228,
+  "daily_hours": "2.5–3 soat",
+  "golden_rules": [
+    "Formulani yodlamang, kodga aylantiring: avval noldan yozib ko'ring, keyin kutubxona ishlating.",
+    "Vizual va intuitiv tushuning: 3Blue1Brown va vizual darslardan foydalaning.",
+    "Barqarorlikni saqlang: har kuni 2–3 soatdan tanaffussiz shug'ullaning."
+  ],
+  "lessons": [
+    {
+      "start_day": 1,
+      "end_day": 1,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "1-hafta: Python asoslari va Chiziqli Algebra",
+      "theory": "Python (1.5 soat): Muhitni sozlash (VS Code, Jupyter Notebook). O'zgaruvchilar, ma'lumot turlari (int, float, str, bool).",
+      "practice": "Matematika (1 soat): Skalyar, vektor va matritsa tushunchalari. Vektorlarni qo'shish va skalyarga ko'paytirish."
+    },
+    {
+      "start_day": 2,
+      "end_day": 2,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "1-hafta: Python asoslari va Chiziqli Algebra",
+      "theory": "Python (1.5 soat): Shart operatorlari (if, elif, else) va mantiqiy amallar (and, or, not).",
+      "practice": "Matematika (1 soat): Skalyar ko'paytma (Dot product) va uning geometrik ma'nosi (vektorlar orasidagi burchak)."
+    },
+    {
+      "start_day": 3,
+      "end_day": 3,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "1-hafta: Python asoslari va Chiziqli Algebra",
+      "theory": "Python (1.5 soat): Sikllar: for va while, break, continue, range().",
+      "practice": "Matematika (1 soat): Matritsalar ustida amallar: qo'shish, ayirish va transponirlash (Transpose)."
+    },
+    {
+      "start_day": 4,
+      "end_day": 4,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "1-hafta: Python asoslari va Chiziqli Algebra",
+      "theory": "Python (1.5 soat): Ma'lumot tuzilmalari (1-qism): List va Tuple, indekslash va kesish (slicing).",
+      "practice": "Matematika (1 soat): Matritsalarni ko'paytirish qoidalari (Matrix multiplication) — neyron tarmoqlarning asosi."
+    },
+    {
+      "start_day": 5,
+      "end_day": 5,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "1-hafta: Python asoslari va Chiziqli Algebra",
+      "theory": "Python (1.5 soat): Ma'lumot tuzilmalari (2-qism): Dictionary (lug'atlar) va Set (to'plamlar).",
+      "practice": "Matematika (1 soat): Birlik matritsa (Identity matrix) va teskari matritsa (Inverse matrix) tushunchasi."
+    },
+    {
+      "start_day": 6,
+      "end_day": 6,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "1-hafta: Python asoslari va Chiziqli Algebra",
+      "theory": "Python (1.5 soat): Funksiyalar (def), parametrlar, return, lambda funksiyalar, List comprehension.",
+      "practice": "Matematika (1 soat): Xos qiymatlar va xos vektorlar (Eigenvalues & Eigenvectors) — PCA algoritmi uchun asos."
+    },
+    {
+      "start_day": 7,
+      "end_day": 7,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "1-hafta: Python asoslari va Chiziqli Algebra",
+      "theory": "Amaliyot (1.5 soat): 10 ta algoritmik masala yechish (raqamlar yig'indisi, palindrom, lug'at bilan ishlash).",
+      "practice": "Matematika (1 soat): Haftalik mavzularni takrorlash va 3Blue1Brown videolarini ko'rish."
+    },
+    {
+      "start_day": 8,
+      "end_day": 8,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "2-hafta: OOP, Git va Matematik Analiz (Calculus)",
+      "theory": "Python (1.5 soat): Modullar va kutubxonalar (import, math, random, datetime). Virtual muhit (venv).",
+      "practice": "Matematika (1 soat): Funksiyalar va limitlar tushunchasi. Chiziqli va nochiziqli funksiyalar grafiklari."
+    },
+    {
+      "start_day": 9,
+      "end_day": 9,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "2-hafta: OOP, Git va Matematik Analiz (Calculus)",
+      "theory": "Python (1.5 soat): Fayllar bilan ishlash (.txt, .csv, .json o'qish va yozish), try-except xatoliklarni ushlash.",
+      "practice": "Matematika (1 soat): Hosila (Derivative) tushunchasi: funksiyaning o'zgarish tezligi va urinma chiziq qiyaligi."
+    },
+    {
+      "start_day": 10,
+      "end_day": 10,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "2-hafta: OOP, Git va Matematik Analiz (Calculus)",
+      "theory": "Python (1.5 soat): OOP (1-qism): Class, Object, __init__ konstruktori, atribut va metodlar.",
+      "practice": "Matematika (1 soat): Murakkab funksiya hosilasi — Zanjir qoidasi (Chain Rule). Backpropagation uchun asos."
+    },
+    {
+      "start_day": 11,
+      "end_day": 11,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "2-hafta: OOP, Git va Matematik Analiz (Calculus)",
+      "theory": "Python (1.5 soat): OOP (2-qism): Merosxo'rlik (Inheritance) va Polimorfizm.",
+      "practice": "Matematika (1 soat): Qisman hosilalar (Partial derivatives) — ko'p o'zgaruvchili funksiyalar bilan ishlash."
+    },
+    {
+      "start_day": 12,
+      "end_day": 12,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "2-hafta: OOP, Git va Matematik Analiz (Calculus)",
+      "theory": "Vositalar (1.5 soat): Git va GitHub: init, add, commit, push, pull, branch buyruqlari.",
+      "practice": "Matematika (1 soat): Gradient vektori nima va u qayerga yo'nalgan bo'ladi?"
+    },
+    {
+      "start_day": 13,
+      "end_day": 13,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "2-hafta: OOP, Git va Matematik Analiz (Calculus)",
+      "theory": "Vositalar (1.5 soat): Loyihani GitHub'ga yuklash, README.md va .gitignore fayllarini to'g'ri yozish.",
+      "practice": "Matematika (1 soat): Gradient Descent (Gradient tushish) algoritmi mantiqi — xatolik funksiyasini minimallashtirish."
+    },
+    {
+      "start_day": 14,
+      "end_day": 14,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "2-hafta: OOP, Git va Matematik Analiz (Calculus)",
+      "theory": "Amaliyot (1.5 soat): OOP yordamida oddiy tizim (Talabalar yoki Kutubxona boshqaruvi) yozib, GitHub'ga joylash.",
+      "practice": "Matematika (1 soat): Gradient Descent'ni qog'ozda kichik misol bilan hisoblab ko'rish."
+    },
+    {
+      "start_day": 15,
+      "end_day": 15,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "3-hafta: Ehtimollar Nazariyasi va Statistika",
+      "theory": "Python (1 soat): random va statistics modullari yordamida tajribalar o'tkazish (tanga tashlash simulyatsiyasi).",
+      "practice": "Matematika (1.5 soat): Tasodifiy hodisalar, ehtimollik asoslari, kombinatorika elementlari."
+    },
+    {
+      "start_day": 16,
+      "end_day": 16,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "3-hafta: Ehtimollar Nazariyasi va Statistika",
+      "theory": "Python (1 soat): O'rta arifmetik va dispersiyani noldan (kutubxonasiz) hisoblovchi funksiyalar yozish.",
+      "practice": "Matematika (1.5 soat): Tasviriy statistika (Descriptive Statistics): Mean, Median, Mode."
+    },
+    {
+      "start_day": 17,
+      "end_day": 17,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "3-hafta: Ehtimollar Nazariyasi va Statistika",
+      "theory": "Python (1 soat): Ma'lumotlar tarqoqligini kod orqali tahlil qilish.",
+      "practice": "Matematika (1.5 soat): Tarqoqlik o'lchovlari: Range, Dispersiya (Variance) va Standart og'ish (Standard Deviation)."
+    },
+    {
+      "start_day": 18,
+      "end_day": 18,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "3-hafta: Ehtimollar Nazariyasi va Statistika",
+      "theory": "Python (1 soat): Shartli ehtimollikni kichik dataset misolida Python'da tekshirish.",
+      "practice": "Matematika (1.5 soat): Shartli ehtimollik (Conditional Probability) va Bayes teoremasi (Naive Bayes asosi)."
+    },
+    {
+      "start_day": 19,
+      "end_day": 19,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "3-hafta: Ehtimollar Nazariyasi va Statistika",
+      "theory": "Python (1 soat): Normal taqsimotga ega tasodifiy sonlar generatsiya qilish.",
+      "practice": "Matematika (1.5 soat): Ehtimollik taqsimotlari: Bernoulli, Binomial va Normal (Gauss) taqsimoti (68-95-99.7 qoidasi)."
+    },
+    {
+      "start_day": 20,
+      "end_day": 20,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "3-hafta: Ehtimollar Nazariyasi va Statistika",
+      "theory": "Python (1 soat): Ikki o'zgaruvchi orasidagi bog'liqlikni kod orqali hisoblash.",
+      "practice": "Matematika (1.5 soat): Kovariatsiya va Korrelyatsiya (Pearson correlation) — o'zgaruvchilar orasidagi bog'liqlik kuchi."
+    },
+    {
+      "start_day": 21,
+      "end_day": 21,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "3-hafta: Ehtimollar Nazariyasi va Statistika",
+      "theory": "Amaliyot (1 soat): Kichik CSV faylni kutubxonalarsiz (faqat sof Python bilan) tahlil qilish.",
+      "practice": "Matematika (1.5 soat): Gipotezalarni tekshirish asoslari: Null gipoteza (H0) va p-value nima?"
+    },
+    {
+      "start_day": 22,
+      "end_day": 22,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "4-hafta: NumPy ko'prik bosqichi va Yakuniy Loyiha",
+      "theory": "NumPy asoslari: ndarray yaratish, shape, dtype, reshape.",
+      "practice": "Amaliyot: Massivlarni indekslash va kesish mashqlari (2.5–3 soat)."
+    },
+    {
+      "start_day": 23,
+      "end_day": 23,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "4-hafta: NumPy ko'prik bosqichi va Yakuniy Loyiha",
+      "theory": "Vektorizatsiya va Broadcasting qoidasi.",
+      "practice": "Amaliyot: Python for sikli va NumPy vektor amallari tezligini solishtirish (%timeit)."
+    },
+    {
+      "start_day": 24,
+      "end_day": 24,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "4-hafta: NumPy ko'prik bosqichi va Yakuniy Loyiha",
+      "theory": "NumPy'da Chiziqli Algebra: np.dot(), @ operatori, np.linalg.inv(), np.linalg.eig().",
+      "practice": "Amaliyot: 1-haftadagi matritsa misollarini NumPy'da qayta yechib tekshirish."
+    },
+    {
+      "start_day": 25,
+      "end_day": 25,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "4-hafta: NumPy ko'prik bosqichi va Yakuniy Loyiha",
+      "theory": "NumPy'da Statistika: np.mean(), np.std(), np.percentile(), np.corrcoef(), np.random.",
+      "practice": "Amaliyot: Tasodifiy dataset generatsiya qilib statistik tahlil o'tkazish."
+    },
+    {
+      "start_day": 26,
+      "end_day": 26,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "4-hafta: NumPy ko'prik bosqichi va Yakuniy Loyiha",
+      "theory": "Gradient Descent algoritmini matematik va kod ko'rinishida loyihalash.",
+      "practice": "Amaliy mashg'ulot: Gradient Descent algoritmini sof Python va NumPy'da noldan yozish."
+    },
+    {
+      "start_day": 27,
+      "end_day": 27,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "4-hafta: NumPy ko'prik bosqichi va Yakuniy Loyiha",
+      "theory": "Mini-loyiha (1-kun): Noldan Chiziqli Regressiya (Linear Regression from Scratch).",
+      "practice": "Scikit-learn ishlatmasdan, faqat NumPy va matematika yordamida bashorat qiluvchi model yozish."
+    },
+    {
+      "start_day": 28,
+      "end_day": 28,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "4-hafta: NumPy ko'prik bosqichi va Yakuniy Loyiha",
+      "theory": "Mini-loyiha (2-kun): Modelni baholash va optimallashtirish.",
+      "practice": "Modelni sinov ma'lumotlarida tekshirish, xatolikni (MSE) hisoblash, kodni tozalash."
+    },
+    {
+      "start_day": 29,
+      "end_day": 29,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "4-hafta: NumPy ko'prik bosqichi va Yakuniy Loyiha",
+      "theory": "Portfolio rasmiylashtirish va hujjatlashtirish.",
+      "practice": "Mini-loyihani chiroyli README.md (formulalar va tushuntirishlar bilan) GitHub'ga joylash."
+    },
+    {
+      "start_day": 30,
+      "end_day": 30,
+      "stage": "1-bosqich: Dasturlash va Matematik Poydevor",
+      "week": "4-hafta: NumPy ko'prik bosqichi va Yakuniy Loyiha",
+      "theory": "1-bosqich sarhisobi: O'zlashtirilmagan mavzularni ko'zdan kechirish.",
+      "practice": "2-bosqich (Pandas, Vizualizatsiya, SQL) uchun muhitni tayyorlash."
+    },
+    {
+      "start_day": 31,
+      "end_day": 31,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "5-hafta: Pandas asoslari va Jadvallar bilan ishlash",
+      "theory": "Pandas muhiti, Series va DataFrame tuzilmasi. CSV, Excel va JSON fayllarni o'qish (read_csv) va saqlash.",
+      "practice": "Kaggle'dan kichik jadval yuklab olish, head(), info(), describe() bilan dastlabki ko'rik o'tkazish."
+    },
+    {
+      "start_day": 32,
+      "end_day": 32,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "5-hafta: Pandas asoslari va Jadvallar bilan ishlash",
+      "theory": "Ma'lumotlarni tanlash va kesish: loc[] va iloc[] farqlari, shartli filtrlash (&, |, isin(), query()).",
+      "practice": "Murakkab mantiqiy shartlar bo'yicha mijozlar yoki mahsulotlar ro'yxatini ajratib olish."
+    },
+    {
+      "start_day": 33,
+      "end_day": 33,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "5-hafta: Pandas asoslari va Jadvallar bilan ishlash",
+      "theory": "Yangi ustunlar yaratish, o'chirish (drop), nomini o'zgartirish (rename), saralash (sort_values).",
+      "practice": "Mavjud ustunlardan yangi hisob-kitob ustunlari (masalan, foyda marjasi) hosil qilish."
+    },
+    {
+      "start_day": 34,
+      "end_day": 34,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "5-hafta: Pandas asoslari va Jadvallar bilan ishlash",
+      "theory": "Guruhlash va agregatsiya: groupby(), agg(), bir nechta metrikalarni bir vaqtda hisoblash.",
+      "practice": "Hududlar va toifalar kesimida o'rtacha savdo, maksimal va minimal ko'rsatkichlarni topish."
+    },
+    {
+      "start_day": 35,
+      "end_day": 35,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "5-hafta: Pandas asoslari va Jadvallar bilan ishlash",
+      "theory": "Jadvallarni birlashtirish: merge() (inner, left, right, outer), concat() va pivot_table().",
+      "practice": "Bir nechta alohida CSV fayllarni (buyurtmalar, mijozlar, mahsulotlar) bitta jadvalga birlashtirish."
+    },
+    {
+      "start_day": 36,
+      "end_day": 36,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "5-hafta: Pandas asoslari va Jadvallar bilan ishlash",
+      "theory": "Matnli (.str) va vaqtli (pd.to_datetime, .dt) ustunlar bilan ishlash.",
+      "practice": "Sanalardan yil, oy, hafta kunini ajratib olib, oylik dinamikani hisoblash."
+    },
+    {
+      "start_day": 37,
+      "end_day": 37,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "5-hafta: Pandas asoslari va Jadvallar bilan ishlash",
+      "theory": "Haftalik amaliyot: apply() va map() funksiyalari yordamida maxsus transformatsiyalar yozish.",
+      "practice": "E-commerce savdo datasetini boshidan oxirigacha Pandas'da tahlil qilib, 10 ta biznes savolga javob topish."
+    },
+    {
+      "start_day": 38,
+      "end_day": 38,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "6-hafta: Data Cleaning — Ma'lumotlarni tozalash",
+      "theory": "Yetishmayotgan qiymatlarni (NaN, None) aniqlash: isna(), isnull(), foizini hisoblash.",
+      "practice": "Datasetdagi bo'sh kataklar xaritasini tuzish va sabablarini tahlil qilish."
+    },
+    {
+      "start_day": 39,
+      "end_day": 39,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "6-hafta: Data Cleaning — Ma'lumotlarni tozalash",
+      "theory": "Bo'sh qiymatlarni bartaraf etish: dropna() va fillna() (Mean, Median, Mode bilan to'ldirish).",
+      "practice": "Guruhlar bo'yicha (masalan, har bir kasbning o'rtacha maoshi bilan) bo'sh joylarni to'ldirish."
+    },
+    {
+      "start_day": 40,
+      "end_day": 40,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "6-hafta: Data Cleaning — Ma'lumotlarni tozalash",
+      "theory": "Dublikatlarni topish va tozalash (duplicated(), drop_duplicates()), ma'lumot turlarini (astype) to'g'rilash.",
+      "practice": "Matn ko'rinishida saqlangan raqam va valyuta belgilarini tozalab son formatiga o'tkazish."
+    },
+    {
+      "start_day": 41,
+      "end_day": 41,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "6-hafta: Data Cleaning — Ma'lumotlarni tozalash",
+      "theory": "Noodatiy qiymatlar (Outliers) bilan ishlash: IQR (kvartillararo diapazon) va Z-score usullari.",
+      "practice": "Outlier'larni aniqlash, chegaralash (capping) yoki filtrlash funksiyasini yozish."
+    },
+    {
+      "start_day": 42,
+      "end_day": 42,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "6-hafta: Data Cleaning — Ma'lumotlarni tozalash",
+      "theory": "Kategorik ma'lumotlarni tartiblash: imlo xatolarini tuzatish, kam uchraydigan toifalarni birlashtirish.",
+      "practice": "Shaharlar va kasblar nomidagi turli yozilish shakllarini yagona standartga keltirish."
+    },
+    {
+      "start_day": 43,
+      "end_day": 43,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "6-hafta: Data Cleaning — Ma'lumotlarni tozalash",
+      "theory": "Ma'lumotlar sifatini tekshirish (Data Validation) qoidalari va avtomatlashtirilgan tozalash funksiyalari.",
+      "practice": "Barcha tozalash qadamlarini bitta qayta ishlatiluvchi Python skriptiga jamlash."
+    },
+    {
+      "start_day": 44,
+      "end_day": 44,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "6-hafta: Data Cleaning — Ma'lumotlarni tozalash",
+      "theory": "Haftalik amaliyot: Tozalashdan oldingi va keyingi statistik ko'rsatkichlarni solishtirish.",
+      "practice": "Kaggle'dagi 'Dirty Cafe Sales' yoki 'Titanic' datasetini to'liq tozalab GitHub'ga yuklash."
+    },
+    {
+      "start_day": 45,
+      "end_day": 45,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "7-hafta: Ma'lumotlarni Vizuallashtirish va EDA",
+      "theory": "Matplotlib asoslari: Figure, Axes, chiziqli grafik (plot), ustunli diagramma (bar), sarlavha va o'q nomlari.",
+      "practice": "Vaqt bo'yicha o'zgarishlarni ko'rsatuvchi bir nechta chiziqli grafiklarni bitta oynada (subplots) chizish."
+    },
+    {
+      "start_day": 46,
+      "end_day": 46,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "7-hafta: Ma'lumotlarni Vizuallashtirish va EDA",
+      "theory": "Taqsimot grafiklari: Gistogramma (hist), KDE plot va Boxplot yordamida ma'lumot shaklini o'rganish.",
+      "practice": "Turli guruhlarning taqsimoti va outlier'larini boxplot orqali solishtirish."
+    },
+    {
+      "start_day": 47,
+      "end_day": 47,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "7-hafta: Ma'lumotlarni Vizuallashtirish va EDA",
+      "theory": "Seaborn kutubxonasi: scatterplot, regplot, countplot, violinplot va rang palitralari.",
+      "practice": "Ikki va uch o'zgaruvchi orasidagi bog'liqlikni (hue, size parametrlari bilan) chizish."
+    },
+    {
+      "start_day": 48,
+      "end_day": 48,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "7-hafta: Ma'lumotlarni Vizuallashtirish va EDA",
+      "theory": "Ko'p o'lchamli vizualizatsiya: Korrelyatsiya matritsasi uchun Heatmap va Pairplot.",
+      "practice": "Maqsadli o'zgaruvchiga (Target) eng kuchli ta'sir qiluvchi ustunlarni heatmap orqali aniqlash."
+    },
+    {
+      "start_day": 49,
+      "end_day": 49,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "7-hafta: Ma'lumotlarni Vizuallashtirish va EDA",
+      "theory": "Exploratory Data Analysis (EDA) metodologiyasi: Univariate, Bivariate va Multivariate tahlil.",
+      "practice": "Har bir grafik ostiga qisqa va aniq tahliliy xulosa (insight) yozish mashqi."
+    },
+    {
+      "start_day": 50,
+      "end_day": 50,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "7-hafta: Ma'lumotlarni Vizuallashtirish va EDA",
+      "theory": "Vizual dizayn qoidalari: keraksiz chiziqlarni olib tashlash, to'g'ri grafik turini tanlash, PNG/PDF eksport.",
+      "practice": "Oldin chizilgan 5 ta grafikni professional taqdimot darajasida qayta bezash."
+    },
+    {
+      "start_day": 51,
+      "end_day": 51,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "7-hafta: Ma'lumotlarni Vizuallashtirish va EDA",
+      "theory": "Haftalik amaliyot: To'liq EDA Notebook tuzish (savol qo'yish -> grafik chizish -> javob berish).",
+      "practice": "Uy-joy narxlari yoki bank mijozlari dataseti bo'yicha to'liq EDA hisobotini tayyorlash."
+    },
+    {
+      "start_day": 52,
+      "end_day": 52,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "8-hafta: SQL va Yakuniy Data Analysis Loyihasi",
+      "theory": "SQL asoslari (PostgreSQL / SQLite): SELECT, FROM, WHERE, ORDER BY, LIMIT, DISTINCT.",
+      "practice": "SQLBolt yoki LeetCode'da dastlabki 15 ta asosiy SQL so'rov masalasini yechish."
+    },
+    {
+      "start_day": 53,
+      "end_day": 53,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "8-hafta: SQL va Yakuniy Data Analysis Loyihasi",
+      "theory": "Agregatsiya va guruhlash: COUNT, SUM, AVG, GROUP BY, HAVING hamda CASE WHEN shartlari.",
+      "practice": "Mijozlarni xarid summasiga qarab VIP, O'rta va Yangi toifalarga ajratuvchi so'rov yozish."
+    },
+    {
+      "start_day": 54,
+      "end_day": 54,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "8-hafta: SQL va Yakuniy Data Analysis Loyihasi",
+      "theory": "Jadvallarni bog'lash: INNER JOIN, LEFT JOIN, RIGHT JOIN, FULL JOIN va UNION.",
+      "practice": "4–5 ta jadvaldan iborat do'kon bazasidan buyurtmalar tarixini yig'ib chiqarish."
+    },
+    {
+      "start_day": 55,
+      "end_day": 55,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "8-hafta: SQL va Yakuniy Data Analysis Loyihasi",
+      "theory": "Ichki so'rovlar (Subqueries) va CTE (WITH operatori) yordamida murakkab mantiqni soddalashtirish.",
+      "practice": "O'rtacha ko'rsatkichdan yuqori xarid qilgan mijozlarni CTE orqali aniqlash."
+    },
+    {
+      "start_day": 56,
+      "end_day": 56,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "8-hafta: SQL va Yakuniy Data Analysis Loyihasi",
+      "theory": "Window Functions: OVER(), PARTITION BY, ROW_NUMBER(), RANK(), DENSE_RANK(), LAG(), LEAD().",
+      "practice": "Har bir kategoriyadagi eng ko'p sotilgan TOP-3 mahsulotni va oylik o'sish foizini hisoblash."
+    },
+    {
+      "start_day": 57,
+      "end_day": 57,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "8-hafta: SQL va Yakuniy Data Analysis Loyihasi",
+      "theory": "Python + SQL integratsiyasi: sqlite3 yoki SQLAlchemy orqali bazadan to'g'ridan-to'g'ri Pandas'ga o'qish.",
+      "practice": "SQL'da og'ir filtratsiyani bajarib, natijani Python'da vizuallashtirish."
+    },
+    {
+      "start_day": 58,
+      "end_day": 60,
+      "stage": "2-bosqich: Ma'lumotlar bilan ishlash — Data Analysis",
+      "week": "8-hafta: SQL va Yakuniy Data Analysis Loyihasi",
+      "theory": "2-Bosqich Yakuniy Loyiha: Real biznes bazasi (masalan, Olist E-commerce) tahlili.",
+      "practice": "SQL so'rovlar + Pandas tozalash + Seaborn grafiklar + biznes tavsiyalar jamlangan loyihani GitHub'ga joylash."
+    },
+    {
+      "start_day": 61,
+      "end_day": 62,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "9–10-haftalar: ML Asoslari va Regressiya Algoritmlari",
+      "theory": "ML turlari (Supervised, Unsupervised). Ma'lumotni bo'lish (train_test_split), Data Leakage xatosi.",
+      "practice": "Scikit-learn API tuzilmasi (fit, predict, score) bilan tanishish va birinchi modelni ishga tushirish."
+    },
+    {
+      "start_day": 63,
+      "end_day": 64,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "9–10-haftalar: ML Asoslari va Regressiya Algoritmlari",
+      "theory": "Simple & Multiple Linear Regression: Ko'p o'zgaruvchili chiziqli regressiya va koeffitsientlar talqini.",
+      "practice": "Talabalar bahosi yoki reklama xarajatlaridan savdoni bashorat qiluvchi model qurish."
+    },
+    {
+      "start_day": 65,
+      "end_day": 66,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "9–10-haftalar: ML Asoslari va Regressiya Algoritmlari",
+      "theory": "Regressiya metrikalari: MAE, MSE, RMSE, R2 va qoldiqlar (Residuals) tahlili.",
+      "practice": "Turli metrikalarning outlier'larga sezgirligini amaliy misolda solishtirish."
+    },
+    {
+      "start_day": 67,
+      "end_day": 68,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "9–10-haftalar: ML Asoslari va Regressiya Algoritmlari",
+      "theory": "Bias-Variance Tradeoff: Underfitting va Overfitting sabablari. PolynomialFeatures bilan nochiziqli bog'liqliklar.",
+      "practice": "Daraja (degree) oshgani sayin Train va Test xatoliklarining o'zgarish grafigini (Learning Curve) chizish."
+    },
+    {
+      "start_day": 69,
+      "end_day": 70,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "9–10-haftalar: ML Asoslari va Regressiya Algoritmlari",
+      "theory": "Regularizatsiya: L1 (Lasso), L2 (Ridge) va ElasticNet — ortiqcha og'irliklarni jazolash mexanizmi.",
+      "practice": "Keraksiz ustunlar koeffitsientini nolga tushirish uchun Lasso regressiyani qo'llash."
+    },
+    {
+      "start_day": 71,
+      "end_day": 74,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "9–10-haftalar: ML Asoslari va Regressiya Algoritmlari",
+      "theory": "Amaliy loyiha (Uy narxlarini bashorat qilish): Ma'lumotlarni tayyorlash, bir nechta regressiya modellarini solishtirish.",
+      "practice": "House Prices datasetida eng past RMSE ko'rsatkichiga erishish va natijani GitHub'ga yuklash."
+    },
+    {
+      "start_day": 75,
+      "end_day": 76,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar",
+      "theory": "Logistic Regression: Sigmoid funksiyasi, ehtimollik chegarasi (Threshold), Log-Loss funksiyasi.",
+      "practice": "Mijozning bank kreditini qaytarish ehtimolini hisoblovchi klassifikator yozish."
+    },
+    {
+      "start_day": 77,
+      "end_day": 78,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar",
+      "theory": "Klassifikatsiya metrikalari: Confusion Matrix, Accuracy, Precision, Recall, F1-score, ROC-AUC egri chizig'i.",
+      "practice": "Tibbiy tashxis va spam filtrida Precision hamda Recall muvozanatini (Threshold tuning) sozlash."
+    },
+    {
+      "start_day": 79,
+      "end_day": 80,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar",
+      "theory": "KNN (K-Nearest Neighbors): Evklid masofasi, K sonini tanlash va Scaling ahamiyati.",
+      "practice": "Turli K qiymatlari uchun model aniqligini tekshirish va qaror chegarasini vizuallashtirish."
+    },
+    {
+      "start_day": 81,
+      "end_day": 82,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar",
+      "theory": "SVM (Support Vector Machines): Ajratuvchi gipertekislik, Margin, Kernel trick (RBF, Polynomial) va Naive Bayes.",
+      "practice": "Nochiziqli ajraladigan ma'lumotlarda RBF kernel yordamida yuqori aniqlik olish."
+    },
+    {
+      "start_day": 83,
+      "end_day": 84,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar",
+      "theory": "Decision Trees (Qaror daraxtlari): Entropiya, Gini indeksi, Information Gain va max_depth.",
+      "practice": "Qaror daraxtini vizuallashtirish va qaysi belgilar eng muhimligini (Feature Importance) ko'rish."
+    },
+    {
+      "start_day": 85,
+      "end_day": 88,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "11–12-haftalar: Klassifikatsiya Algoritmlari va Metrikalar",
+      "theory": "Balanssiz ma'lumotlar (Imbalanced Data): Class weights, Undersampling, Oversampling (SMOTE).",
+      "practice": "Amaliy loyiha: Bank kartalaridagi firibgarlikni (Credit Card Fraud) aniqlash tizimini qurish."
+    },
+    {
+      "start_day": 89,
+      "end_day": 90,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "13–14-haftalar: Ansambl Usullari — Gradient Boosting",
+      "theory": "Bagging va Random Forest: Bootstrap sampling, ko'plab daraxtlar ovozi, Out-of-Bag (OOB) baholash.",
+      "practice": "Bitta Decision Tree va Random Forest natijalarini solishtirish, Overfitting kamayishini kuzatish."
+    },
+    {
+      "start_day": 91,
+      "end_day": 92,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "13–14-haftalar: Ansambl Usullari — Gradient Boosting",
+      "theory": "Boosting mantiqi va AdaBoost / Gradient Boosting: Ketma-ket xatolarni tuzatib o'rganish mexanizmi.",
+      "practice": "GradientBoostingClassifier va learning_rate parametrining ta'sirini o'rganish."
+    },
+    {
+      "start_day": 93,
+      "end_day": 94,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "13–14-haftalar: Ansambl Usullari — Gradient Boosting",
+      "theory": "XGBoost: Tezkorlik, o'rnatilgan regularizatsiya, early_stopping_rounds va bo'sh qiymatlar bilan ishlash.",
+      "practice": "Katta hajmli jadval datasetida XGBoost modelini o'qitish va o'qitish jarayonini kuzatish."
+    },
+    {
+      "start_day": 95,
+      "end_day": 96,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "13–14-haftalar: Ansambl Usullari — Gradient Boosting",
+      "theory": "LightGBM va CatBoost: Barg bo'yicha o'sish (Leaf-wise) hamda kategorik ustunlar bilan avtomatik ishlash.",
+      "practice": "XGBoost, LightGBM va CatBoost modellarini tezlik va aniqlik bo'yicha jadvalda solishtirish."
+    },
+    {
+      "start_day": 97,
+      "end_day": 98,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "13–14-haftalar: Ansambl Usullari — Gradient Boosting",
+      "theory": "Cross-Validation va Hyperparameter Tuning: K-Fold, StratifiedKFold, GridSearchCV, RandomizedSearchCV, Optuna.",
+      "practice": "Optuna kutubxonasi yordamida LightGBM giperparametrlarini avtomatik optimallashtirish."
+    },
+    {
+      "start_day": 99,
+      "end_day": 102,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "13–14-haftalar: Ansambl Usullari — Gradient Boosting",
+      "theory": "Model talqini (Explainable AI): SHAP va Permutation Importance — model nega bunday qaror chiqarganini tushuntirish.",
+      "practice": "Amaliy loyiha: Telekom mijozlarining ketib qolishini (Customer Churn) bashorat qilish va SHAP tahlili."
+    },
+    {
+      "start_day": 103,
+      "end_day": 104,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline",
+      "theory": "Klasterlash (Clustering): K-Means, Elbow usuli, Silhouette Score, DBSCAN va Ierarxik klasterlash.",
+      "practice": "Do'kon mijozlarini xarid odatlariga ko'ra segmentlarga (klasterlarga) ajratish."
+    },
+    {
+      "start_day": 105,
+      "end_day": 106,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline",
+      "theory": "O'lchamni kamaytirish (Dimensionality Reduction): PCA (Principal Component Analysis) va t-SNE.",
+      "practice": "100 ta ustunli ma'lumotni 95% ma'lumotni saqlagan holda 10 ta komponentga siqish."
+    },
+    {
+      "start_day": 107,
+      "end_day": 109,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline",
+      "theory": "Feature Engineering: StandardScaler, MinMaxScaler, RobustScaler, OneHotEncoder, TargetEncoder, Binning va log-transformatsiya.",
+      "practice": "Yangi domen xususiyatlari yaratib, modelning F1-score yoki RMSE ko'rsatkichini yaxshilash."
+    },
+    {
+      "start_day": 110,
+      "end_day": 111,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline",
+      "theory": "Scikit-learn Pipeline va ColumnTransformer: Barcha preprocessing va model bosqichlarini birlashtirish, joblib bilan saqlash.",
+      "practice": "Data Leakage'dan butunlay xoli bo'lgan toza Pipeline arxitekturasini yozish."
+    },
+    {
+      "start_day": 112,
+      "end_day": 116,
+      "stage": "3-bosqich: Klassik Machine Learning",
+      "week": "15–16-haftalar: Unsupervised Learning, Feature Engineering va Pipeline",
+      "theory": "3-Bosqich Yakuniy Loyiha: Kaggle'ning faol yoki mashhur musobaqasida to'liq yechim yaratish.",
+      "practice": "EDA -> Feature Engineering -> Pipeline -> CatBoost/XGBoost -> SHAP tahlilini GitHub'ga joylash."
+    },
+    {
+      "start_day": 117,
+      "end_day": 118,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch",
+      "theory": "Perceptron, Multi-Layer Perceptron (MLP), Activation funksiyalar (ReLU, LeakyReLU, Sigmoid, Softmax).",
+      "practice": "PyTorch o'rnatish (GPU/CPU), torch.Tensor operatsiyalari va NumPy bilan bog'liqlik."
+    },
+    {
+      "start_day": 119,
+      "end_day": 120,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch",
+      "theory": "Forward propagation, Loss funksiyalar (MSELoss, CrossEntropyLoss) va Backpropagation.",
+      "practice": "PyTorch autograd mexanizmi yordamida avtomatik gradient hisoblashni tekshirish."
+    },
+    {
+      "start_day": 121,
+      "end_day": 122,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch",
+      "theory": "Optimizatorlar: SGD, Momentum, RMSprop, Adam, AdamW va Learning Rate Scheduler.",
+      "practice": "Turli optimizatorlarning yaqinlashish (convergence) tezligini bitta masalada solishtirish."
+    },
+    {
+      "start_day": 123,
+      "end_day": 124,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch",
+      "theory": "nn.Module orqali model arxitekturasi yozish, maxsus Dataset va DataLoader (Batching, Shuffling).",
+      "practice": "To'liq PyTorch Training Loop (train va validation bosqichlari) shablonini yozish."
+    },
+    {
+      "start_day": 125,
+      "end_day": 126,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch",
+      "theory": "Neyron tarmoqlarda Overfitting'ga qarshi kurash: Dropout, BatchNorm, Weight Decay va Early Stopping.",
+      "practice": "Chuqur tarmoqda BatchNorm va Dropout qo'shilganda validation aniqligi o'sishini kuzatish."
+    },
+    {
+      "start_day": 127,
+      "end_day": 130,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "17–18-haftalar: Neyron Tarmoqlar Poydevori va PyTorch",
+      "theory": "Amaliy loyiha: Fashion-MNIST yoki jadval ma'lumotlari uchun MLP klassifikatori yaratish.",
+      "practice": "Model og'irliklarini (state_dict) saqlash, yuklash va xatolar tahlilini o'tkazish."
+    },
+    {
+      "start_day": 131,
+      "end_day": 132,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "19–20-haftalar: Computer Vision — Kompyuter Ko'rishi",
+      "theory": "Tasvirlarning raqamli ko'rinishi, Konvolyutsiya (Convolution) amali, Filter/Kernel, Stride, Padding va Pooling.",
+      "practice": "torch.nn.Conv2d va MaxPool2d yordamida noldan oddiy CNN arxitekturasini yozish."
+    },
+    {
+      "start_day": 133,
+      "end_day": 134,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "19–20-haftalar: Computer Vision — Kompyuter Ko'rishi",
+      "theory": "Data Augmentation (torchvision.transforms / Albumentations): tasvirlarni aylantirish, kesish, rangini o'zgartirish.",
+      "practice": "Kam sonli rasmlar datasetini augmentatsiya orqali boyitib, model aniqligini oshirish."
+    },
+    {
+      "start_day": 135,
+      "end_day": 136,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "19–20-haftalar: Computer Vision — Kompyuter Ko'rishi",
+      "theory": "Mashhur CNN arxitekturalari: VGG, ResNet (Skip connections mantiqi), EfficientNet va MobileNet.",
+      "practice": "ResNet bloklari nega chuqur tarmoqlarda gradient yo'qolishini (Vanishing Gradient) hal qilishini o'rganish."
+    },
+    {
+      "start_day": 137,
+      "end_day": 138,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "19–20-haftalar: Computer Vision — Kompyuter Ko'rishi",
+      "theory": "Transfer Learning: ImageNet'da o'qitilgan tayyor modellarni yuklab, oxirgi qatlamlarini (Fine-tuning) qayta o'qitish.",
+      "practice": "O'simlik kasalliklari yoki tibbiy rentgen rasmlarini 95%+ aniqlikda klassifikatsiya qilish."
+    },
+    {
+      "start_day": 139,
+      "end_day": 141,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "19–20-haftalar: Computer Vision — Kompyuter Ko'rishi",
+      "theory": "Object Detection (Obyektlarni aniqlash): Bounding box, IoU, mAP metrikasi va YOLOv8 / YOLO11 arxitekturasi.",
+      "practice": "Maxsus dataset belgilash (Roboflow/LabelImg) va YOLO modelini shaxsiy obyektlarni topishga o'qitish."
+    },
+    {
+      "start_day": 142,
+      "end_day": 144,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "19–20-haftalar: Computer Vision — Kompyuter Ko'rishi",
+      "theory": "Amaliy loyiha: Real vaqt rejimida kamera yoki videodan obyektlarni aniqlovchi CV tizimi.",
+      "practice": "Loyihani chiroyli demo natijalar (rasm/video misollar) bilan GitHub'ga joylash."
+    },
+    {
+      "start_day": 145,
+      "end_day": 146,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash",
+      "theory": "Matnni tozalash, Tokenizatsiya (Word, Subword/BPE), Stopwords, Lemmatizatsiya, Bag of Words va TF-IDF.",
+      "practice": "TF-IDF + Logistic Regression yordamida tezkor yangiliklar klassifikatori (Baseline) yaratish."
+    },
+    {
+      "start_day": 147,
+      "end_day": 148,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash",
+      "theory": "Word Embeddings: So'zlarning ma'no vektorlari — Word2Vec, GloVe, Cosine Similarity va nn.Embedding.",
+      "practice": "Vektorlar fazosida o'xshash ma'noli so'zlarni topish va vektor arifmetikasini sinash."
+    },
+    {
+      "start_day": 149,
+      "end_day": 150,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash",
+      "theory": "Ketma-ketlik neyron tarmoqlari: RNN, LSTM (Long Short-Term Memory) va GRU arxitekturalari.",
+      "practice": "PyTorch'da Bidirectional LSTM modelini yozib, kino sharhlari (IMDB) sentimentini aniqlash."
+    },
+    {
+      "start_day": 151,
+      "end_day": 153,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash",
+      "theory": "Seq2Seq (Sequence-to-Sequence) modellari va dastlabki Attention mexanizmi g'oyasi.",
+      "practice": "Matn generatsiyasi yoki oddiy tarjima modeli ustida tajriba o'tkazish."
+    },
+    {
+      "start_day": 154,
+      "end_day": 158,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "21–22-haftalar: NLP — Tabiiy Tilni Qayta Ishlash",
+      "theory": "Amaliy loyiha: O'zbek yoki ingliz tilidagi matnlarni toifalovchi va hissiyotini aniqlovchi NLP modeli.",
+      "practice": "TF-IDF va LSTM natijalarini solishtirib, tahlilini GitHub'ga joylash."
+    },
+    {
+      "start_day": 159,
+      "end_day": 161,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "23–24-haftalar: Transformer Arxitekturasi va Hugging Face",
+      "theory": "'Attention Is All You Need': Query, Key, Value, Scaled Dot-Product Attention, Multi-Head Attention va Positional Encoding.",
+      "practice": "Self-Attention mexanizmini PyTorch'da noldan kichik kod bilan yozib ko'rish."
+    },
+    {
+      "start_day": 162,
+      "end_day": 163,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "23–24-haftalar: Transformer Arxitekturasi va Hugging Face",
+      "theory": "Encoder-only (BERT, RoBERTa), Decoder-only (GPT) va Encoder-Decoder (T5) modellari farqi.",
+      "practice": "Har bir arxitektura qaysi vazifa (klassifikatsiya, matn yozish, tarjima) uchun mosligini o'rganish."
+    },
+    {
+      "start_day": 164,
+      "end_day": 166,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "23–24-haftalar: Transformer Arxitekturasi va Hugging Face",
+      "theory": "Hugging Face ekotizimi: transformers, datasets, AutoTokenizer, AutoModel va Trainer API.",
+      "practice": "Hugging Face Hub'dan tayyor BERT modelini yuklab, matn klassifikatsiyasida sinash."
+    },
+    {
+      "start_day": 167,
+      "end_day": 172,
+      "stage": "4-bosqich: Deep Learning — Chuqur o'rganish",
+      "week": "23–24-haftalar: Transformer Arxitekturasi va Hugging Face",
+      "theory": "4-Bosqich Yakuniy Loyiha: Tayyor Transformer modelini o'z maxsus datasetida qayta o'qitish (Fine-tuning).",
+      "practice": "Matn klassifikatsiyasi yoki savol-javob (QA) modelini Fine-tuning qilib, Hugging Face Spaces yoki GitHub'ga joylash."
+    },
+    {
+      "start_day": 173,
+      "end_day": 186,
+      "track": "A",
+      "stage": "5-bosqich (A): Data Scientist — Biznes Tahlil va Statistika",
+      "week": "1–2-haftalar (Ixtisoslashuv)",
+      "theory": "A/B Testing: Sample Size, Statistical Power, t-test, Mann-Whitney U-test, Chi-square, Multiple testing (Bonferroni).",
+      "practice": "Yangi veb-sayt dizayni konversiyani oshirganini statistik jihatdan isbotlovchi A/B test tahlilini o'tkazish."
+    },
+    {
+      "start_day": 187,
+      "end_day": 200,
+      "track": "A",
+      "stage": "5-bosqich (A): Data Scientist — Biznes Tahlil va Statistika",
+      "week": "3–4-haftalar (Ixtisoslashuv)",
+      "theory": "Time Series Forecasting: Trend, Seasonality, statsionarlik (ADF test), ARIMA, SARIMA, Prophet va ML bashorat.",
+      "practice": "Do'konlar tarmog'ining kelgusi 3 oylik savdo hajmini bashorat qiluvchi model qurish."
+    },
+    {
+      "start_day": 201,
+      "end_day": 214,
+      "track": "A",
+      "stage": "5-bosqich (A): Data Scientist — Biznes Tahlil va Statistika",
+      "week": "5–6-haftalar (Ixtisoslashuv)",
+      "theory": "Biznes Metrikalar: Cohort tahlili, Retention rate, Churn, LTV, CAC, RFM segmentatsiya va Recommendation Systems.",
+      "practice": "Foydalanuvchilarning oylik saqlanib qolish (Cohort) jadvalini va tavsiya tizimini yaratish."
+    },
+    {
+      "start_day": 215,
+      "end_day": 228,
+      "track": "A",
+      "stage": "5-bosqich (A): Data Scientist — Biznes Tahlil va Statistika",
+      "week": "7–8-haftalar (Ixtisoslashuv)",
+      "theory": "Storytelling va Yakuniy DS Loyihasi: Statistik natijalarni rahbariyatga tushunarli tilda va Streamlit dashboard'da taqdim etish.",
+      "practice": "To'liq biznes muammosi yechimi (A/B test + Time Series + moliyaviy ta'sir hisob-kitobi) loyihasi."
+    },
+    {
+      "start_day": 173,
+      "end_day": 186,
+      "track": "B",
+      "stage": "5-bosqich (B): ML Engineer / MLOps",
+      "week": "1–2-haftalar (Ixtisoslashuv)",
+      "theory": "Backend va API yaratish: FastAPI asoslari, Pydantic validatsiyasi, asinxron so'rovlar, REST API xizmati.",
+      "practice": "O'qitilgan ML/DL modelini FastAPI orqali JSON so'rov qabul qilib javob qaytaruvchi servisga aylantirish."
+    },
+    {
+      "start_day": 187,
+      "end_day": 200,
+      "track": "B",
+      "stage": "5-bosqich (B): ML Engineer / MLOps",
+      "week": "3–4-haftalar (Ixtisoslashuv)",
+      "theory": "Konteynerizatsiya va Versiyalash: Docker (Dockerfile, Image, Container, Compose), MLflow hamda DVC.",
+      "practice": "FastAPI + ML modelini yengil Docker konteyneriga qadoqlash va MLflow'da barcha tajribalarni qayd etish."
+    },
+    {
+      "start_day": 201,
+      "end_day": 214,
+      "track": "B",
+      "stage": "5-bosqich (B): ML Engineer / MLOps",
+      "week": "5–6-haftalar (Ixtisoslashuv)",
+      "theory": "CI/CD va Cloud: GitHub Actions (avtomatik test va deploy), Linux server asoslari, AWS (EC2, S3) yoki GCP.",
+      "practice": "GitHub'ga kod yuklanganda avtomatik Docker image yangilanib serverga chiqishini (CI/CD) sozlash."
+    },
+    {
+      "start_day": 215,
+      "end_day": 228,
+      "track": "B",
+      "stage": "5-bosqich (B): ML Engineer / MLOps",
+      "week": "7–8-haftalar (Ixtisoslashuv)",
+      "theory": "Model Optimizatsiyasi va Monitoring: ONNX Runtime, Quantization, Data Drift va Model Drift (Evidently AI).",
+      "practice": "Yakuniy MLOps Loyiha: To'liq avtomatlashtirilgan, monitoringga ega va bulutda ishlab turgan ML API tizimi."
+    },
+    {
+      "start_day": 173,
+      "end_day": 186,
+      "track": "C",
+      "stage": "5-bosqich (C): AI Programmer / GenAI & LLM Engineer",
+      "week": "1–2-haftalar (Ixtisoslashuv)",
+      "theory": "LLM API va Prompt Engineering: OpenAI, Gemini, Anthropic API; System prompts, Few-shot, CoT, Structured Outputs, Function Calling.",
+      "practice": "Murakkab matnlardan tuzilgan ma'lumotlarni ajratib oluvchi va tashqi funksiyalarni chaqiruvchi ilova yozish."
+    },
+    {
+      "start_day": 187,
+      "end_day": 200,
+      "track": "C",
+      "stage": "5-bosqich (C): AI Programmer / GenAI & LLM Engineer",
+      "week": "3–4-haftalar (Ixtisoslashuv)",
+      "theory": "RAG (Retrieval-Augmented Generation): Document loaders, Chunking, Embeddings, Vector DB (Chroma, Qdrant, Pinecone), Hybrid Search, Reranking.",
+      "practice": "Yuzlab PDF va Word hujjatlar ichidan aniq manba ko'rsatib javob beruvchi korporativ RAG tizimini qurish."
+    },
+    {
+      "start_day": 201,
+      "end_day": 214,
+      "track": "C",
+      "stage": "5-bosqich (C): AI Programmer / GenAI & LLM Engineer",
+      "week": "5–6-haftalar (Ixtisoslashuv)",
+      "theory": "Freymvorklar va AI Agentlar: LangChain, LlamaIndex va LangGraph — xotiraga ega, vositalardan foydalanuvchi ko'p bosqichli AI Agentlar.",
+      "practice": "Foydalanuvchi savolini tahlil qilib, internetdan yoki bazadan ma'lumot qidirib hisobot tuzuvchi AI Agent yaratish."
+    },
+    {
+      "start_day": 215,
+      "end_day": 228,
+      "track": "C",
+      "stage": "5-bosqich (C): AI Programmer / GenAI & LLM Engineer",
+      "week": "7–8-haftalar (Ixtisoslashuv)",
+      "theory": "LLM Fine-tuning va Eval: LoRA, QLoRA (Unsloth/PEFT) yordamida ochiq modellarni (Llama, Mistral, Qwen) o'qitish, RAGAS.",
+      "practice": "Yakuniy GenAI Loyiha: O'zbek tiliga moslashtirilgan yoki maxsus sohaga ixtisoslashgan to'liq RAG + AI Agent web-ilovasi."
+    }
+  ]
+}

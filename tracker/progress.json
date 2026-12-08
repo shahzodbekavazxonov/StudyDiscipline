@@ -1,0 +1,25 @@
+{
+  "student_name": "Shahzod",
+  "started_date": "2026-12-08",
+  "current_day": 2,
+  "streak": 1,
+  "longest_streak": 1,
+  "last_completed_date": "2026-12-08",
+  "last_reminded_date": "",
+  "last_warned_date": "",
+  "specialization_track": "C",
+  "schedule": {
+    "timezone": "Asia/Tashkent",
+    "remind_time": "13:00",
+    "check_time": "22:00"
+  },
+  "completed_days": [
+    {
+      "day": 1,
+      "date": "2026-12-08",
+      "files": [
+        "1-bosqich/1-dars.py"
+      ]
+    }
+  ]
+}

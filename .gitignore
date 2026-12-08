@@ -1,0 +1,14 @@
+# Maxfiy kalitlar (Telegram Bot Token va Chat ID hech qachon GitHub'ga chiqmasligi shart!)
+.env
+
+# Python kesh va virtual muhitlar
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Tizim fayllari
+.DS_Store
+Thumbs.db
