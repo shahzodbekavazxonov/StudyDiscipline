@@ -1,10 +1,10 @@
 {
   "student_name": "Shahzod",
   "started_date": "2026-12-08",
-  "current_day": 3,
-  "streak": 2,
-  "longest_streak": 2,
-  "last_completed_date": "2026-12-09",
+  "current_day": 4,
+  "streak": 3,
+  "longest_streak": 3,
+  "last_completed_date": "2026-12-10",
   "last_reminded_date": "2026-12-09",
   "last_warned_date": "",
   "streak_freezes": 1,
@@ -32,6 +32,14 @@
       "day": 2,
       "date": "2026-12-09",
       "files": [
+        "1-bosqich/2-dars.py"
+      ]
+    },
+    {
+      "day": 3,
+      "date": "2026-12-10",
+      "files": [
+        "1-bosqich/1-dars.py",
         "1-bosqich/2-dars.py"
       ]
     }
