@@ -420,7 +420,14 @@ def send_telegram_quiz_polls(day: int | None = None) -> int:
         return 0
 
     progress = load_json(PROGRESS_PATH)
-    target_day = day or progress.get("current_day", 1)
+    today = today_str()
+    if day is not None:
+        target_day = day
+    elif progress.get("last_completed_date") == today:
+        completed = progress.get("completed_days", [])
+        target_day = completed[-1]["day"] if completed else max(1, progress.get("current_day", 2) - 1)
+    else:
+        target_day = progress.get("current_day", 1)
     _, bundle = ensure_daily_study_materials(target_day, today_str())
     quiz_list = (bundle or {}).get("quiz", [])
     if not quiz_list:
