@@ -10,18 +10,18 @@ Intizomni (discipline) saqlash uchun maxsus **Telegram Nazoratchi Bot** (`tracke
 <!-- PROGRESS_START -->
 ## 📍 Hozirgi Holatim (Jonli Kuzatuv)
 
-- **🏛 Joriy Bosqich:** **1-bosqich: Python va Matematik Poydevor** *(bosqichning 2/30-kuni)*
+- **🏛 Joriy Bosqich:** **1-bosqich: Python va Matematik Poydevor** *(bosqichning 3/30-kuni)*
 - **📅 Joriy Hafta:** 1-hafta: Python asoslari va Chiziqli Algebra
-- **🎯 Navbatdagi Dars:** **2-kun / 228**
-  - 💻 *Python (1.5 soat): Shart operatorlari (if, elif, else) va mantiqiy amallar (and, or, not).*
-  - 📐 *Matematika (1 soat): Skalyar ko'paytma (Dot product) va uning geometrik ma'nosi (vektorlar orasidagi burchak).*
-- **🔥 Uzluksiz Streak:** **1 kun** *(Rekord: 1 kun)* | **❄️ Muzlatish (Freeze):** **1 ta**
+- **🎯 Navbatdagi Dars:** **3-kun / 228**
+  - 💻 *Python (1.5 soat): Sikllar: for va while, break, continue, range().*
+  - 📐 *Matematika (1 soat): Matritsalar ustida amallar: qo'shish, ayirish va transponirlash (Transpose).*
+- **🔥 Uzluksiz Streak:** **2 kun** *(Rekord: 2 kun)* | **❄️ Muzlatish (Freeze):** **1 ta**
 - **⏱ Fokus Vaqti (Pomodoro):** **0.0 soat (0 sessiya)**
-- **📊 Umumiy Progress:** `░░░░░░░░░░░░░░░░░░` **1/228 kun (0.4%)**
+- **📊 Umumiy Progress:** `░░░░░░░░░░░░░░░░░░` **2/228 kun (0.9%)**
 
 | Holat | Bosqich | Kunlar | Bajarilishi |
 | :--- | :--- | :---: | :--- |
-| 🟢 **JORIY** | **1-bosqich: Python va Matematik Poydevor** | `1–30` | `░░░░░░░░░░` **1/30** (3%) |
+| 🟢 **JORIY** | **1-bosqich: Python va Matematik Poydevor** | `1–30` | `█░░░░░░░░░` **2/30** (7%) |
 | ⚪ Navbatda | 2-bosqich: Data Analysis (Pandas, Vizualizatsiya, SQL) | `31–60` | `░░░░░░░░░░` **0/30** (0%) |
 | ⚪ Navbatda | 3-bosqich: Klassik Machine Learning (Scikit-learn, Boosting) | `61–116` | `░░░░░░░░░░` **0/56** (0%) |
 | ⚪ Navbatda | 4-bosqich: Deep Learning (PyTorch, CV, NLP, Transformers) | `117–172` | `░░░░░░░░░░` **0/56** (0%) |

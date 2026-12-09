@@ -14,7 +14,19 @@
 # Namuna: Kirish: 85 -> Chiqish: Baho: B
 # ----------------------------------------------------------------------
 # Yechimingizni shu yerga yozing:
-
+# baho=int(input("Talabaning imtihon ballini kiriting (0-100): "))
+# if baho < 0 or baho > 100:
+#     print("Noto'g'ri ball")
+# elif baho >= 90:
+#     print("Baho: A")
+# elif baho >= 80:
+#     print("Baho: B")
+# elif baho >= 70:
+#     print("Baho: C")
+# elif baho >= 60:
+#     print("Baho: D")
+# else:
+#     print("Baho: F")
 
 
 # ----------------------------------------------------------------------
@@ -24,7 +36,17 @@
 # ----------------------------------------------------------------------
 # Yechimingizni shu yerga yozing:
 
-
+# yil=int(input("Yilni kiriting: "))
+# if yil%4==0:
+#     if yil%100==0:
+#         if yil%400==0:
+#             print("Kabisa yili")
+#         else:
+#             print("Oddiy yil")
+#     else:
+#         print("Kabisa yili")
+# else:
+#     print("Oddiy yil")
 
 # ----------------------------------------------------------------------
 # 📝 3-MASALA [O'rta]: Murakkab Tizimga Kirish Validatsiyasi
@@ -32,8 +54,10 @@
 # Namuna: Kirish: username='guest', password='123', role='superuser' -> Chiqish: Ruxsat berildi
 # ----------------------------------------------------------------------
 # Yechimingizni shu yerga yozing:
-
-
+# username='guest'
+# password='123'
+# role='superuser'
+# print("Kirish rad etildi") if not ((username == 'admin' and password == 'secret123') or role == 'superuser') else print("Ruxsat berildi")
 
 # ----------------------------------------------------------------------
 # 📝 4-MASALA [Matematika -> Kod]: N-o'lchamli Vektorlar Skalyar Ko'paytmasi
@@ -41,8 +65,13 @@
 # Namuna: Kirish: v1=[1, 3], v2=[4, -2] -> Chiqish: -2
 # ----------------------------------------------------------------------
 # Yechimingizni shu yerga yozing:
-
-
+# kirish_v1 = [1, 3]
+# kirish_v2 = [4, -2]
+# if len(kirish_v1) == len(kirish_v2):
+#     result = sum(a * b for a, b in zip(kirish_v1, kirish_v2))
+#     print(result)
+# else:
+#     print(None)
 
 # ----------------------------------------------------------------------
 # 📝 5-MASALA [Mini-Challenge]: Matnlar O'xshashligi Indeksi (Simple Document Similarity)
@@ -50,5 +79,15 @@
 # Namuna: Kirish: v1=[5, 2, 0], v2=[4, 1, 0] -> Chiqish: Kosinus: 0.98 -> Juda o'xshash
 # ----------------------------------------------------------------------
 # Yechimingizni shu yerga yozing:
-
-
+# import math
+# kirish_v1 = [5, 2, 0]
+# kirish_v2 = [4, 1, 0]
+# dot=sum(a * b for a, b in zip(kirish_v1, kirish_v2))
+# norm_product = math.sqrt(sum(a ** 2 for a in kirish_v1)) * math.sqrt(sum(b ** 2 for b in kirish_v2))
+# cosine_similarity = dot / norm_product if norm_product != 0 else 0
+# if cosine_similarity > 0.8:
+#     print(f"Kosinus: {cosine_similarity:.2f} -> Juda o'xshash")
+# elif cosine_similarity > 0.4:
+#     print(f"Kosinus: {cosine_similarity:.2f} -> O'rta o'xshash")
+# else:
+#     print(f"Kosinus: {cosine_similarity:.2f} -> Har xil")
