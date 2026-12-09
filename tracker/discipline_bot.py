@@ -19,9 +19,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import webbrowser
 from pathlib import Path
 
 from dashboard_gen import STAGES_META, compute_stage_stats, get_stage_for_day, make_ascii_bar, refresh_all_views
+from lesson_gen import build_python_exercises_template, ensure_daily_study_materials
 from linkedin_gen import generate_linkedin_card_png, generate_linkedin_post_text
 
 # Loyiha ildiz papkasi va fayllar
@@ -77,9 +79,10 @@ def save_json(path: Path, data: dict) -> None:
 
 MAIN_KEYBOARD = {
     "keyboard": [
-        [{"text": "▶️ Darsni boshlash"}, {"text": "⏱ Fokus (50 daq)"}],
-        [{"text": "📍 Holatim (Bosqich)"}, {"text": "📚 Bugungi dars"}],
-        [{"text": "💼 LinkedIn Post"}, {"text": "❄️ Muzlatish"}, {"text": "✅ Topshirish"}],
+        [{"text": "▶️ Darsni boshlash"}, {"text": "🧠 Kunlik Test"}],
+        [{"text": "📍 Holatim (Bosqich)"}, {"text": "⏱ Fokus (50 daq)"}],
+        [{"text": "📚 Bugungi dars"}, {"text": "💼 LinkedIn Post"}],
+        [{"text": "❄️ Muzlatish"}, {"text": "✅ Topshirish"}],
     ],
     "resize_keyboard": True,
     "is_persistent": True,
@@ -226,10 +229,16 @@ def cmd_linkedin(source: str = "local", force: bool = True) -> None:
 
 TEMPLATE_BOILERPLATE_PREFIXES = (
     "# ====",
+    "# ----",
     "# 🎯 ",
     "# 📅 ",
     "# 💻 1-QISM:",
     "# 📐 2-QISM:",
+    "# 📖 To'liq darslik",
+    "# 📝 ",
+    "# Shart:",
+    "# Namuna:",
+    "# Yechimingizni shu yerga yozing:",
     "# --- 1-QISM:",
     "# --- 2-QISM:",
     "# 1-mashq:",
@@ -391,12 +400,69 @@ def _open_in_vscode(file_path: Path) -> bool:
         return False
 
 
-def start_lesson_template(open_vscode: bool = True) -> tuple[str, bool, str]:
+def _open_in_browser(html_path: Path) -> bool:
+    try:
+        if html_path.exists():
+            webbrowser.open(html_path.resolve().as_uri())
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def send_telegram_quiz_polls(day: int | None = None) -> int:
+    """Berilgan kun mavzusi bo'yicha 5 ta lampochkali Telegram Quiz Poll yuboradi."""
+    load_env()
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        print("⚠️ TELEGRAM_BOT_TOKEN yoki TELEGRAM_CHAT_ID topilmadi.")
+        return 0
+
+    progress = load_json(PROGRESS_PATH)
+    target_day = day or progress.get("current_day", 1)
+    _, bundle = ensure_daily_study_materials(target_day, today_str())
+    quiz_list = (bundle or {}).get("quiz", [])
+    if not quiz_list:
+        return 0
+
+    send_telegram_message(
+        f"🧠 <b>{target_day}-KUN MAVZUSI BO'YICHA VIKTORINA ({len(quiz_list)} ta savol)</b>\n"
+        f"Variantni belgilang — izohini ko'rish uchun tepada chiqadigan 💡 lampochkani bosing:"
+    )
+
+    sent_count = 0
+    for idx, q in enumerate(quiz_list[:5], start=1):
+        question_txt = f"[{idx}/{min(5, len(quiz_list))}] {q.get('question', '')}"[:295]
+        raw_opts = q.get("options", [])[:4]
+        if len(raw_opts) < 2:
+            continue
+        options_payload = [{"text": str(opt)[:98]} for opt in raw_opts]
+        correct_id = max(0, min(len(options_payload) - 1, int(q.get("correct_index", 0))))
+        explanation = str(q.get("explanation", ""))[:195]
+
+        res = tg_api_request(
+            token,
+            "sendPoll",
+            {
+                "chat_id": chat_id,
+                "question": question_txt,
+                "options": options_payload,
+                "is_anonymous": False,
+                "type": "quiz",
+                "correct_option_id": correct_id,
+                "explanation": explanation,
+            },
+        )
+        if res.get("ok"):
+            sent_count += 1
+    return sent_count
+
+
+def start_lesson_template(open_vscode: bool = True, open_browser: bool = True) -> tuple[str, bool, str]:
     """
-    Bugungi kun uchun dars shablon faylini yaratadi va VS Code'da ochadi.
-    Himoyalar:
-      1) Bugungi dars allaqachon topshirilgan bo'lsa -> 'Bir kunda faqat bitta dars!' deb yangi fayl ochmaydi.
-      2) Joriy kun fayli allaqachon yaratilgan bo'lsa -> yangi fayl ochmaydi; ichi bo'sh yoki kod borligini aytib o'sha faylni ochadi.
+    Bugungi kun uchun AI Darslik (<kun>-darslik.html) + 5 ta masalali Python faylni (<kun>-dars.py) yaratib,
+    brauzer va VS Code'da bir vaqtda ochadi.
     """
     roadmap = load_json(ROADMAP_PATH)
     progress = load_json(PROGRESS_PATH)
@@ -426,17 +492,27 @@ def start_lesson_template(open_vscode: bool = True) -> tuple[str, bool, str]:
     rel_path = file_path.relative_to(ROOT_DIR).as_posix()
     starter_hashes = progress.get("starter_hashes", {})
 
+    # AI Darslik va 5 ta masalani tayyorlash (keshlangan bo'lsa 0.05 soniyada ochiladi)
+    html_path: Path | None = None
+    bundle: dict | None = None
+    try:
+        html_path, bundle = ensure_daily_study_materials(day, today)
+    except Exception as exc:
+        print(f"⚠️ AI Darslik generatsiyasida xato (oddiy shablon ishlatiladi): {exc}")
+
     # 2-HIMOYA: Ikkinchi marta bosilganda yangi fayl ochib yubormaslik va bo'shligini tekshirish!
     if file_path.exists():
+        if open_browser and html_path:
+            _open_in_browser(html_path)
         vscode_opened = _open_in_vscode(file_path) if open_vscode else False
-        vs_note = " (VS Code'da qayta ochildi)" if vscode_opened else ""
+        vs_note = " (Darslik brauzerda, kod VS Code'da qayta ochildi)" if vscode_opened else ""
 
         if is_file_untouched_or_empty(file_path, starter_hashes, rel_path):
             msg = (
                 f"⚠️ <b>YANGI FAYL OCHILMADI — OLDINGI FAYL HALI BO'SH!</b>\n\n"
-                f"📄 <code>{html.escape(rel_path)}</code> fayli allaqachon yaratilgan{vs_note}, "
-                f"lekin ichiga hali birorta kod yozilmagan.\n\n"
-                f"✍️ Avval shu fayldagi mashqlarni yozib saqlang (<code>Ctrl+S</code>), keyin <b><code>✅ Topshirish</code></b> bosing!"
+                f"📄 <code>{html.escape(rel_path)}</code> allaqachon yaratilgan{vs_note}, "
+                f"lekin ichidagi masalalarga hali yechim yozilmagan.\n\n"
+                f"📖 Brauzerda ochilgan darslikni o'qib, 5 ta masalani yeching va <b><code>✅ Topshirish</code></b> bosing!"
             )
         else:
             msg = (
@@ -447,34 +523,23 @@ def start_lesson_template(open_vscode: bool = True) -> tuple[str, bool, str]:
             )
         return rel_path, False, msg
 
-    # 3-HOLAT: Bugun hali fayl ochilmagan -> yangi shablon yaratamiz
-    template = (
-        f"# ======================================================================\n"
-        f"# 🎯 {day}-KUN | {lesson['stage']}\n"
-        f"# 📅 {lesson['week']} | Sana: {today}\n"
-        f"# ======================================================================\n"
-        f"# 💻 1-QISM: {lesson['theory']}\n"
-        f"# 📐 2-QISM: {lesson['practice']}\n"
-        f"# ======================================================================\n\n"
-        f"# --- 1-QISM: PYTHON / ASOSIY AMALIYOT ---\n"
-        f"# 1-mashq:\n\n\n"
-        f"# 2-mashq:\n\n\n"
-        f"# --- 2-QISM: MATEMATIKA / ALGORITM KODDA ---\n"
-        f"# Formulani yoki tushunchani kod orqali tekshiring:\n\n"
-    )
+    # 3-HOLAT: Bugun hali fayl ochilmagan -> 5 ta amaliy masalali shablon yaratamiz
+    template = build_python_exercises_template(day, today, lesson, bundle)
     file_path.write_text(template, encoding="utf-8")
     progress.setdefault("starter_hashes", {})[rel_path] = file_sha256(file_path)
     save_json(PROGRESS_PATH, progress)
 
+    browser_opened = _open_in_browser(html_path) if (open_browser and html_path) else False
     vscode_opened = _open_in_vscode(file_path) if open_vscode else False
-    vs_line = " va <b>VS Code</b>'da ochildi!" if vscode_opened else "!"
+    darslik_rel = html_path.relative_to(ROOT_DIR).as_posix() if html_path else ""
+
     msg = (
-        f"▶️ <b>{day}-KUN DARSI BOSHLANDI!</b>\n\n"
-        f"✨ Yangi shablon fayl yaratildi{vs_line}\n"
-        f"📄 <b>Fayl:</b> <code>{html.escape(rel_path)}</code>\n\n"
-        f"💻 <b>1-qism:</b> {html.escape(lesson['theory'])}\n"
-        f"📐 <b>2-qism:</b> {html.escape(lesson['practice'])}\n\n"
-        f"⏱ Diqqatni jamlash uchun <b><code>⏱ Fokus (50 daq)</code></b> tugmasini bosing!"
+        f"🎓 <b>{day}-KUN DARSLIGI VA MASALALARI TAYYOR!</b>\n\n"
+        f"📖 <b>Darslik va Test:</b> <code>{html.escape(darslik_rel)}</code> {'(Brauzerda ochildi!)' if browser_opened else ''}\n"
+        f"💻 <b>5 ta Amaliy Masala:</b> <code>{html.escape(rel_path)}</code> {'(VS Code-da ochildi!)' if vscode_opened else ''}\n\n"
+        f"1️⃣ Avval brauzerdagi darslikni o'qib, pastidagi 5 ta testni ishlang;\n"
+        f"2️⃣ So'ng VS Code'da 5 ta masalani kodda yozib saqlang (<code>Ctrl+S</code>);\n"
+        f"3️⃣ Yakunda <code>topshirish.bat</code> (yoki Telegramda <code>🧠 Kunlik Test</code>) ni bosing!"
     )
     return rel_path, True, msg
 
@@ -903,7 +968,9 @@ def register_bot_commands(token: str) -> None:
             "setMyCommands",
             {
                 "commands": [
-                    {"command": "boshlash", "description": "▶️ Bugungi dars faylini yaratish va VS Code ochish"},
+                    {"command": "boshlash", "description": "▶️ Bugungi darslik (HTML) va 5 ta masalani ochish"},
+                    {"command": "test", "description": "🧠 Bugungi mavzudan 5 ta lampochkali Viktorina"},
+                    {"command": "darslik", "description": "📖 Telefonda o'qish uchun qisqa konspekt"},
                     {"command": "fokus", "description": "⏱ 50 daqiqalik Pomodoro fokus taymer"},
                     {"command": "stop_fokus", "description": "🛑 Aktiv fokus taymerni to'xtatish"},
                     {"command": "holat", "description": "📍 Hozir qaysi bosqich va kundaman?"},
@@ -1074,7 +1141,8 @@ def main() -> None:
     parser.add_argument("--status", action="store_true", help="Hozirgi progress va bugungi darsni ko'rish")
     parser.add_argument("--listen", action="store_true", help="Telegram tugma va buyruqlariga javob berish (fon rejimi)")
     parser.add_argument("--send-holat", action="store_true", help="Hozirgi bosqich va holat xabarini Telegramga yuborish")
-    parser.add_argument("--start-lesson", action="store_true", help="Bugungi dars faylini yaratib VS Code'da ochish")
+    parser.add_argument("--start-lesson", action="store_true", help="Bugungi darslik (HTML) va masalalarni (VS Code) ochish")
+    parser.add_argument("--quiz", action="store_true", help="Bugungi mavzudan 5 ta lampochkali testni Telegramga yuborish")
     parser.add_argument("--freeze", action="store_true", help="Bugun uchun Streak Freeze yoqish")
     parser.add_argument("--linkedin", action="store_true", help="LinkedIn uchun post matni va HD rasm yuborish")
     parser.add_argument("--source", choices=["local", "github"], default="local", help="Qayerdan chaqirilayotgani")
@@ -1092,9 +1160,12 @@ def main() -> None:
     elif args.done:
         cmd_done(auto_push=args.auto_push)
     elif args.start_lesson:
-        rel_path, _, msg = start_lesson_template(open_vscode=True)
+        rel_path, _, msg = start_lesson_template(open_vscode=True, open_browser=True)
         print(f"▶️ Dars tayyor: {rel_path}")
         send_telegram_message(msg)
+    elif args.quiz:
+        cnt = send_telegram_quiz_polls()
+        print(f"🧠 Telegramga {cnt} ta Viktorina savoli yuborildi!")
     elif args.freeze:
         res_msg = apply_streak_freeze()
         print(res_msg)

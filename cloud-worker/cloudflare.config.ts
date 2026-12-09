@@ -30,6 +30,7 @@ const worker = defineWorker({
     TELEGRAM_CHAT_ID: bindings.secret(),
     WEBHOOK_SECRET: bindings.secret(),
     GITHUB_TOKEN: bindings.secret(),
+    GEMINI_API_KEY: bindings.secret(),
   },
 });
 

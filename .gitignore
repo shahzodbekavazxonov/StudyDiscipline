@@ -1,9 +1,11 @@
 # Maxfiy kalitlar (Telegram Bot Token va Chat ID hech qachon GitHub'ga chiqmasligi shart!)
 .env
 
-# Vaqtinchalik generatsiya qilingan rasm fayllari
+# Vaqtinchalik generatsiya qilingan rasm va lokal darslik kesh fayllari (GitHub repo tili 100% Python bo'lib qolishi uchun)
 tracker/linkedin_card.png
 tracker/_linkedin_card_temp.html
+*/.darslik_cache/
+*-darslik.html
 
 # Python kesh va virtual muhitlar
 __pycache__/

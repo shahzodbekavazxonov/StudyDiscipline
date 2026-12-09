@@ -11,7 +11,9 @@
   "frozen_dates": [],
   "focus_sessions_completed": 0,
   "total_focus_minutes": 0,
-  "starter_hashes": {},
+  "starter_hashes": {
+    "1-bosqich/2-dars.py": "fd0c4cb4496031678064898229bc567a3a9b1a649299a90606259046761e783e"
+  },
   "specialization_track": "C",
   "schedule": {
     "timezone": "Asia/Tashkent",
