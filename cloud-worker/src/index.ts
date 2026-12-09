@@ -161,6 +161,15 @@ async function sendTelegram(token: string, chatId: string, text: string, withKey
   }
 }
 
+function getActiveStudyDayForToday(progress: ProgressData, today: string): { day: number; completedToday: boolean } {
+  if (progress.last_completed_date === today) {
+    const lastEntry = (progress.completed_days || [])[progress.completed_days.length - 1];
+    const doneDay = lastEntry ? lastEntry.day : Math.max(1, (progress.current_day || 2) - 1);
+    return { day: doneDay, completedToday: true };
+  }
+  return { day: progress.current_day || 1, completedToday: false };
+}
+
 interface QuizQuestion {
   question: string;
   options: string[];
@@ -176,24 +185,38 @@ async function generateCloudQuiz(apiKey: string, day: number, lesson: LessonItem
     `Savol matni 240 belgidan, variantlar 90 belgidan, izoh ("explanation") 180 belgidan oshmasin.\n` +
     `Faqat JSON qaytaring: {"quiz":[{"question":"...","options":["A","B","C","D"],"correct_index":0,"explanation":"..."}]}`;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey.trim()}`;
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.4, responseMimeType: "application/json" },
-    }),
-  });
-  if (!resp.ok) {
-    throw new Error(`Gemini API HTTP ${resp.status}`);
+  const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+  let lastErr = "";
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey.trim()}`;
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.55, responseMimeType: "application/json" },
+      }),
+    });
+    if (!resp.ok) {
+      lastErr = `${model} HTTP ${resp.status}`;
+      continue;
+    }
+    try {
+      const body = (await resp.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const raw = (body.candidates?.[0]?.content?.parts?.[0]?.text || "{}")
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/```$/i, "")
+        .trim();
+      const parsed = JSON.parse(raw) as { quiz?: QuizQuestion[] };
+      if (parsed.quiz && parsed.quiz.length > 0) return parsed.quiz;
+    } catch (e) {
+      lastErr = String(e);
+    }
   }
-  const body = (await resp.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const raw = body.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-  const parsed = JSON.parse(raw) as { quiz?: QuizQuestion[] };
-  return parsed.quiz || [];
+  throw new Error(`Gemini API failed: ${lastErr}`);
 }
 
 async function generateCloudMiniLesson(apiKey: string, day: number, lesson: LessonItem): Promise<string> {
@@ -202,22 +225,29 @@ async function generateCloudMiniLesson(apiKey: string, day: number, lesson: Less
     `1-qism: ${lesson.theory}\n2-qism: ${lesson.practice}\n` +
     `Tuzilishi:\n1) AI/ML da nimaga kerak?\n2) 1-qism qisqa tushuntirish va kichik kod namunasi\n3) 2-qism matematik/amaliy mohiyati va kodda yozilishi.`;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey.trim()}`;
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.35 },
-    }),
-  });
-  if (!resp.ok) {
-    throw new Error(`Gemini API HTTP ${resp.status}`);
+  const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+  let lastErr = "";
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey.trim()}`;
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.35 },
+      }),
+    });
+    if (!resp.ok) {
+      lastErr = `${model} HTTP ${resp.status}`;
+      continue;
+    }
+    const body = (await resp.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const txt = (body.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+    if (txt) return txt;
   }
-  const body = (await resp.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  return (body.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+  throw new Error(`Gemini API failed: ${lastErr}`);
 }
 
 async function sendTelegramQuizPolls(token: string, chatId: string, day: number, quiz: QuizQuestion[]): Promise<void> {
@@ -748,20 +778,32 @@ async function handleTelegramUpdate(update: TelegramUpdate, env: Env, ctx: Execu
   }
 
   if (low.startsWith("/test") || low.includes("kunlik test")) {
-    const day = progress.current_day || 1;
-    const lesson = getLessonForDay(day, progress.specialization_track || "C");
+    const active = getActiveStudyDayForToday(progress, today);
+    let targetDay = active.day;
+    const parts = low.split(/\s+/);
+    if (low.startsWith("/test") && parts.length >= 2 && /^\d+$/.test(parts[1])) {
+      const requested = parseInt(parts[1], 10);
+      if (requested >= 1 && requested <= active.day) {
+        targetDay = requested;
+      }
+    }
+    const lesson = getLessonForDay(targetDay, progress.specialization_track || "C");
+    const extraNote = active.completedToday
+      ? `\n✅ <i>Bugungi ${active.day}-kun bajarilgan — shu mavzuni mustahkamlash uchun yangi savollar tuzilyapti (${progress.current_day}-kun ertaga ochiladi!).</i>`
+      : `\n<i>(Javobni belgilab, izohini ko'rish uchun 💡 lampochkani bosing!)</i>`;
+
     await sendTelegram(
       env.TELEGRAM_BOT_TOKEN,
       chatId,
-      `🧠 <b>${day}-kun mavzusi bo'yicha 5 ta interaktiv Viktorina savoli tayyorlanmoqda...</b>\n<i>(Javobni belgilab, izohini ko'rish uchun 💡 lampochkani bosing!)</i>`,
+      `🧠 <b>${targetDay}-kun mavzusi bo'yicha 5 ta interaktiv Viktorina savoli tayyorlanmoqda...</b>${extraNote}`,
     );
     try {
-      const quiz = await generateCloudQuiz(env.GEMINI_API_KEY, day, lesson);
+      const quiz = await generateCloudQuiz(env.GEMINI_API_KEY, targetDay, lesson);
       if (quiz.length === 0) {
         await sendTelegram(env.TELEGRAM_BOT_TOKEN, chatId, "⚠️ Test savollarini tuzishda vaqtinchalik xatolik yuz berdi.");
         return;
       }
-      await sendTelegramQuizPolls(env.TELEGRAM_BOT_TOKEN, chatId, day, quiz);
+      await sendTelegramQuizPolls(env.TELEGRAM_BOT_TOKEN, chatId, targetDay, quiz);
     } catch (err) {
       console.error(JSON.stringify({ message: "cloud quiz failed", error: String(err) }));
       await sendTelegram(env.TELEGRAM_BOT_TOKEN, chatId, "⚠️ Gemini AI bilan bog'lanishda xatolik yuz berdi, birozdan keyin qayta urinib ko'ring.");
@@ -770,15 +812,15 @@ async function handleTelegramUpdate(update: TelegramUpdate, env: Env, ctx: Execu
   }
 
   if (low.startsWith("/darslik")) {
-    const day = progress.current_day || 1;
-    const lesson = getLessonForDay(day, progress.specialization_track || "C");
-    await sendTelegram(env.TELEGRAM_BOT_TOKEN, chatId, `📖 <b>${day}-kun mobil konspekti tayyorlanmoqda...</b>`);
+    const active = getActiveStudyDayForToday(progress, today);
+    const lesson = getLessonForDay(active.day, progress.specialization_track || "C");
+    await sendTelegram(env.TELEGRAM_BOT_TOKEN, chatId, `📖 <b>${active.day}-kun mobil konspekti tayyorlanmoqda...</b>`);
     try {
-      const summary = await generateCloudMiniLesson(env.GEMINI_API_KEY, day, lesson);
+      const summary = await generateCloudMiniLesson(env.GEMINI_API_KEY, active.day, lesson);
       await sendTelegram(
         env.TELEGRAM_BOT_TOKEN,
         chatId,
-        `📖 <b>${day}-KUN QISQA KONSPEKTI</b>\n\n${escapeHtml(summary.slice(0, 3700))}\n\n💻 <i>To'liq kodlar, 5 ta masala va interaktiv sahifa uchun kompyuterda <code>boshlash.bat</code> ni oching!</i>`,
+        `📖 <b>${active.day}-KUN QISQA KONSPEKTI</b>\n\n${escapeHtml(summary.slice(0, 3700))}\n\n💻 <i>To'liq kodlar, 5 ta masala va interaktiv sahifa uchun kompyuterda <code>boshlash.bat</code> ni oching!</i>`,
       );
     } catch (err) {
       console.error(JSON.stringify({ message: "cloud mini lesson failed", error: String(err) }));
