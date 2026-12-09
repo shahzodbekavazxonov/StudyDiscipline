@@ -13,6 +13,13 @@ venv/
 env/
 .ipynb_checkpoints/
 
+# Cloudflare Worker lokal kesh va maxfiy fayllari
+cloud-worker/node_modules/
+cloud-worker/.cloudflare/
+cloud-worker/.output/
+cloud-worker/.dev.vars
+cloud-worker/.secrets.env
+
 # Tizim fayllari
 .DS_Store
 Thumbs.db

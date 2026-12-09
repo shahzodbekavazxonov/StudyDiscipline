@@ -1,0 +1,20 @@
+{
+  "name": "study-discipline-cloud-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types": "cf workers types",
+    "build": "cf build",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/config": "^1.0.0",
+    "@cloudflare/vite-plugin": "^2.0.1",
+    "@cloudflare/workers-types": "^4.20260310.0",
+    "@types/node": "^26.6.11",
+    "cf": "^1.0.0",
+    "typescript": "^5.8.2",
+    "vite": "^8.4.2"
+  }
+}
