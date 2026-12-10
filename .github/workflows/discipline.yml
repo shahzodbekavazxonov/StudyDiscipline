@@ -42,18 +42,24 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          HOUR_UTC=$(date -u +%H)
-          DOW_UTC=$(date -u +%u)
+          SCHED="${{ github.event.schedule }}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             MODE="${{ inputs.mode }}"
-          elif [ "$DOW_UTC" -eq 7 ] && [ "$HOUR_UTC" -ge 14 ] && [ "$HOUR_UTC" -lt 16 ]; then
+          elif [ "$SCHED" = "0 15 * * 0" ]; then
             MODE="linkedin"
-          elif [ "$HOUR_UTC" -ge 16 ]; then
+          elif [ "$SCHED" = "0 17 * * *" ]; then
             MODE="check"
-          else
+          elif [ "$SCHED" = "0 8 * * *" ]; then
             MODE="remind"
+          else
+            HOUR_UTC=$(date -u +%H)
+            if [ "$HOUR_UTC" -ge 16 ]; then
+              MODE="check"
+            else
+              MODE="remind"
+            fi
           fi
-          echo "Running mode: $MODE"
+          echo "Schedule: '$SCHED' -> Running mode: $MODE"
           python tracker/discipline_bot.py --$MODE --source github
 
       - name: Save updated progress.json

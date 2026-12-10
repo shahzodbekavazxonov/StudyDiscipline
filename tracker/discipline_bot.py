@@ -269,10 +269,13 @@ def is_file_untouched_or_empty(fpath: Path, starter_hashes: dict[str, str], rel_
         return True
 
 
-def detect_today_work(target_date: str) -> list[str]:
+def detect_today_work(target_date: str, source: str = "local") -> list[str]:
     """
     Bugungi sanada (Asia/Tashkent bo'yicha) yaratilgan yoki o'zgartirilgan
-    dars fayllarini ham lokal papkadan, ham git tarixidan qidiradi.
+    dars fayllarini tekshiradi.
+    - Lokal rejimda: ham lokal fayl tizimi (mtime), ham git tarixi tekshiriladi.
+    - GitHub Actions rejimida (source == "github"): FAQAT git commit tarixi tekshiriladi!
+      (Chunki actions/checkout barcha eski fayllarning mtime vaqtini hozirgi vaqtga o'zgartirib qo'yadi.)
     Bo'sh shablon (hali kod yozilmagan starter fayl) hisobga olinmaydi!
     """
     found: set[str] = set()
@@ -283,24 +286,25 @@ def detect_today_work(target_date: str) -> list[str]:
         except Exception:
             starter_hashes = {}
 
-    # 1. Lokal fayl tizimi bo'yicha tekshirish (mtime Asia/Tashkent bo'yicha)
-    for root, dirs, files in os.walk(ROOT_DIR):
-        dirs[:] = [d for d in dirs if d not in IGNORED_DIRS]
-        for fname in files:
-            if fname in IGNORED_FILES:
-                continue
-            fpath = Path(root) / fname
-            if fpath.suffix.lower() not in STUDY_EXTENSIONS:
-                continue
-            try:
-                mtime = datetime.datetime.fromtimestamp(fpath.stat().st_mtime, tz=UZ_TZ)
-                if mtime.strftime("%Y-%m-%d") == target_date:
-                    rel = fpath.relative_to(ROOT_DIR).as_posix()
-                    if is_file_untouched_or_empty(fpath, starter_hashes, rel):
-                        continue
-                    found.add(rel)
-            except OSError:
-                continue
+    # 1. Lokal fayl tizimi bo'yicha tekshirish (FAQAT lokal rejimda! GitHub runner'da checkout barcha fayllar mtime'ini yangilaydi)
+    if source != "github":
+        for root, dirs, files in os.walk(ROOT_DIR):
+            dirs[:] = [d for d in dirs if d not in IGNORED_DIRS]
+            for fname in files:
+                if fname in IGNORED_FILES:
+                    continue
+                fpath = Path(root) / fname
+                if fpath.suffix.lower() not in STUDY_EXTENSIONS:
+                    continue
+                try:
+                    mtime = datetime.datetime.fromtimestamp(fpath.stat().st_mtime, tz=UZ_TZ)
+                    if mtime.strftime("%Y-%m-%d") == target_date:
+                        rel = fpath.relative_to(ROOT_DIR).as_posix()
+                        if is_file_untouched_or_empty(fpath, starter_hashes, rel):
+                            continue
+                        found.add(rel)
+                except OSError:
+                    continue
 
     # 2. Git commitlar bo'yicha tekshirish (GitHub Actions uchun asosiy manba)
     if (ROOT_DIR / ".git").exists():
@@ -309,6 +313,7 @@ def detect_today_work(target_date: str) -> list[str]:
                 [
                     "git",
                     "log",
+                    "--no-merges",
                     f"--since={target_date}T00:00:00+05:00",
                     f"--until={target_date}T23:59:59+05:00",
                     "--name-only",
@@ -661,6 +666,11 @@ def mark_today_completed(progress: dict, roadmap: dict, files: list[str]) -> tup
 
 
 def cmd_remind(source: str, force: bool) -> None:
+    if source == "github" and not force:
+        uz_hour = now_uz().hour
+        if uz_hour < 8 or uz_hour >= 22:
+            print(f"ℹ️ GitHub cron kechikib tunda ({uz_hour:02d}:xx) ishga tushdi — eslatma o'tkazib yuborildi.")
+            return
     if source == "local":
         pull_if_remote()
     roadmap = load_json(ROADMAP_PATH)
@@ -710,6 +720,14 @@ def cmd_remind(source: str, force: bool) -> None:
 
 
 def cmd_check(source: str, auto_push: bool, force: bool) -> None:
+    if source == "github" and not force:
+        uz_hour = now_uz().hour
+        if uz_hour < 18:
+            print(
+                f"ℹ️ GitHub kechki tekshiruvi kechikib yarim tundan keyin ({uz_hour:02d}:xx Toshkent) ishga tushdi — "
+                f"yangi kunni buzmaslik uchun o'tkazib yuborildi."
+            )
+            return
     if source == "local":
         pull_if_remote()
     roadmap = load_json(ROADMAP_PATH)
@@ -720,7 +738,7 @@ def cmd_check(source: str, auto_push: bool, force: bool) -> None:
         print(f"✅ Bugun ({today}) dars allaqachon tasdiqlangan!")
         return
 
-    files = detect_today_work(today)
+    files = detect_today_work(today, source=source)
     if files:
         done_day, msg = mark_today_completed(progress, roadmap, files)
         save_json(PROGRESS_PATH, progress)
