@@ -1,18 +1,19 @@
 {
   "student_name": "Shahzod",
   "started_date": "2026-12-08",
-  "current_day": 3,
-  "streak": 2,
+  "current_day": 4,
+  "streak": 1,
   "longest_streak": 2,
-  "last_completed_date": "2026-12-09",
-  "last_reminded_date": "2026-12-15",
-  "last_warned_date": "",
+  "last_completed_date": "2026-12-15",
+  "last_reminded_date": "2026-12-12",
+  "last_warned_date": "2026-12-15",
   "streak_freezes": 1,
   "frozen_dates": [],
   "focus_sessions_completed": 0,
   "total_focus_minutes": 0,
   "starter_hashes": {
-    "1-bosqich/2-dars.py": "fd0c4cb4496031678064898229bc567a3a9b1a649299a90606259046761e783e"
+    "1-bosqich/2-dars.py": "fd0c4cb4496031678064898229bc567a3a9b1a649299a90606259046761e783e",
+    "1-bosqich/3-dars.py": "1a62f85dff5b55533f6c372cef39bb137c4b37eebc3057c0168de875825e7415"
   },
   "specialization_track": "C",
   "schedule": {
@@ -34,7 +35,14 @@
       "files": [
         "1-bosqich/2-dars.py"
       ]
+    },
+    {
+      "day": 3,
+      "date": "2026-12-15",
+      "files": [
+        "1-bosqich/3-dars.py"
+      ]
     }
   ],
-  "last_linkedin_date": "2026-12-14"
+  "last_linkedin_date": "2026-12-13"
 }
