@@ -346,23 +346,42 @@ def detect_today_work(target_date: str, source: str = "local") -> list[str]:
     return sorted(found)
 
 
-def pull_if_remote() -> None:
+def _is_rebase_in_progress() -> bool:
+    git_dir = ROOT_DIR / ".git"
+    return (git_dir / "rebase-merge").exists() or (git_dir / "rebase-apply").exists()
+
+
+def pull_if_remote() -> bool:
     """GitHub Actions bilan sinxron bo'lishi uchun remote'dan oxirgi holatni tortib oladi."""
     if not (ROOT_DIR / ".git").exists():
-        return
+        return True
     try:
+        if _is_rebase_in_progress():
+            subprocess.run(["git", "rebase", "--abort"], cwd=ROOT_DIR, capture_output=True, check=False)
+
         remote_proc = subprocess.run(["git", "remote"], cwd=ROOT_DIR, capture_output=True, text=True, check=False)
-        if remote_proc.stdout.strip():
-            subprocess.run(
-                ["git", "pull", "--rebase", "--autostash"],
-                cwd=ROOT_DIR,
-                capture_output=True,
-                text=True,
-                timeout=25,
-                check=False,
-            )
+        if not remote_proc.stdout.strip():
+            return True
+
+        env = os.environ.copy()
+        env["GIT_EDITOR"] = "true"
+        pull_proc = subprocess.run(
+            ["git", "pull", "--rebase", "--autostash"],
+            cwd=ROOT_DIR,
+            capture_output=True,
+            text=True,
+            timeout=25,
+            env=env,
+            check=False,
+        )
+        if pull_proc.returncode != 0:
+            if _is_rebase_in_progress():
+                subprocess.run(["git", "rebase", "--abort"], cwd=ROOT_DIR, capture_output=True, check=False)
+            print("⚠️ GitHub'dan yangilanishni tortishda konflikt chiqdi (rebase bekor qilindi).")
+            return False
+        return True
     except (OSError, subprocess.TimeoutExpired):
-        pass
+        return False
 
 
 def run_git_sync(commit_message: str, files_to_add: list[str] | None = None) -> bool:
@@ -381,10 +400,14 @@ def run_git_sync(commit_message: str, files_to_add: list[str] | None = None) -> 
         if not status_proc.stdout.strip():
             return False
 
-        subprocess.run(["git", "commit", "-m", commit_message], cwd=ROOT_DIR, check=False)
+        commit_proc = subprocess.run(["git", "commit", "-m", commit_message], cwd=ROOT_DIR, check=False)
+        if commit_proc.returncode != 0:
+            return False
         remote_proc = subprocess.run(["git", "remote"], cwd=ROOT_DIR, capture_output=True, text=True, check=False)
         if remote_proc.stdout.strip():
-            pull_if_remote()
+            if not pull_if_remote():
+                print("⚠️ Push bekor qilindi: avval GitHub bilan sinxronizatsiyani tekshiring.")
+                return False
             push_proc = subprocess.run(["git", "push"], cwd=ROOT_DIR, check=False)
             return push_proc.returncode == 0
         return True
@@ -786,6 +809,7 @@ def cmd_check(source: str, auto_push: bool, force: bool) -> None:
 
 
 def cmd_done(auto_push: bool) -> None:
+    pull_if_remote()
     roadmap = load_json(ROADMAP_PATH)
     progress = load_json(PROGRESS_PATH)
     today = today_str()
@@ -1123,6 +1147,7 @@ def cmd_listen() -> None:
                 elif low.startswith("/reja") or "barcha bosqichlar" in low:
                     send_telegram_message(build_reja_html())
                 elif low.startswith("/bajarildi") or "topshirish" in low:
+                    pull_if_remote()
                     today = today_str()
                     progress = load_json(PROGRESS_PATH)
                     if progress.get("last_completed_date") == today:
