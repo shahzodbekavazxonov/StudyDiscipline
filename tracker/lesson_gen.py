@@ -87,7 +87,7 @@ def get_curated_resources(day: int) -> list[dict[str, str]]:
     ]
 
 
-def call_gemini_json(prompt: str, timeout: int = 75) -> dict:
+def call_gemini_json(prompt: str, timeout: int = 120) -> dict:
     load_env()
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -98,6 +98,7 @@ def call_gemini_json(prompt: str, timeout: int = 75) -> dict:
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {
                 "temperature": 0.35,
+                "maxOutputTokens": 16384,
                 "responseMimeType": "application/json",
             },
         }
@@ -120,6 +121,7 @@ def call_gemini_json(prompt: str, timeout: int = 75) -> dict:
 
 def generate_daily_lesson_bundle(day: int, lesson: dict) -> dict:
     prompt = f"""Siz kuchli Senior AI/ML Muhandis va mahoratli O'zbek ustozi sifatida talabaga {day}-kun darsligini tayyorlab berasiz.
+Talaba mavzularni YUZAKI emas, CHUQUR, ko'plab hayotiy misollar, vizual chizmalar (SVG) va batafsil matnlar bilan o'rganishni xohlaydi. Ozgina gap bilan cheklanmang — xuddi zo'r o'qituvchi doskada chizib, har bir detalni erinmay tushuntirgandek yozing!
 
 DARS MA'LUMOTLARI:
 - Kun: {day}-kun (228 kunlik Data Science, ML & AI dasturi)
@@ -129,38 +131,74 @@ DARS MA'LUMOTLARI:
 - 2-qism: {lesson['practice']}
 
 QAT'IY TALABLAR:
-1. Barcha tushuntirishlar O'ZBEK TILIDA juda ravon, sodda (yangi o'rganuvchiga tushunarli hayotiy misollar bilan), LEKIN texnik va matematik jihatdan CHUQUR bo'lsin.
-2. "ai_connection" qismida bu bugungi ikkala mavzu haqiqiy Sun'iy Intellekt / Neyron tarmoq / Data Science'da AYNAN qayerda va qanday ishlashini aniq tushuntiring.
-3. Har bir bo'limda 2 tadan to'liq, ishlaydigan va har qatori o'zbekcha izohlangan Python kod misollari bo'lsin.
-4. "exercises" ro'yxatida AYNAN 5 TA amaliy masala bo'lsin (1-3-masalalar 1-qism bo'yicha osondan o'rtaga; 4-5-masalalar 2-qism matematikani/amaliyotni Python'da noldan kodlash bo'yicha). TAYYOR YECHIM KODINI YOZMANG — faqat aniq masala sharti, kirish/chiqish namunasi va qisqa yo'nalish (hint) yozing!
-5. "quiz" ro'yxatida AYNAN 5 TA test savol bo'lsin (3 ta nazariy/kod natijasini topish + 2 ta matematik/amaliy mantiq). Har bir savolda 4 ta variant ("options"), to'g'ri javob indeksi ("correct_index": 0..3) va qisqa aniq izoh ("explanation" — 180 belgidan oshmasin, chunki Telegram Quiz Poll ham ishlatadi) bo'lsin. Savol matni ("question") 250 belgidan, variantlar ("options") 95 belgidan oshmasin!
+1. Barcha tushuntirishlar O'ZBEK TILIDA juda ravon, sodda (hayotiy analogiyalar bilan), LEKIN texnik va matematik jihatdan CHUQUR hamda BATAFSIL bo'lsin.
+2. "ai_connection" qismida bu bugungi ikkala mavzu haqiqiy Sun'iy Intellekt / Neyron tarmoq / Data Science'da AYNAN qayerda va qanday ishlashini aniq misollar bilan tushuntiring (5-7 jumla).
+3. Har bir bo'limda ("part1" va "part2"):
+   - "explanation_paragraphs": KAMIDA 5 TA batafsil paragraf bo'lsin (har bir paragraf 4-6 jumladan iborat, yuzaki bo'lmasin!):
+     * 1-paragraf: Oddiy hayotiy analogiya va bu tushuncha nega kerakligi.
+     * 2-paragraf: Ostki mexanizm (xotirada/matematikada ichkarida nima sodir bo'lishi).
+     * 3-paragraf: Barcha muhim qoidalar, sintaksis yoki formulalar (nima kiradi, nima kirmaydi, chegaralar).
+     * 4-paragraf: Amaliy misolni qo'lda qadam-baqadam tahlil qilish.
+     * 5-paragraf: Ko'p uchraydigan xatolar (Edge cases) va Senior muhandis tavsiyalari (Best practices).
+   - "visual_svg": Mavzuni ko'z oldiga keltirish uchun toza, chiroyli, tushunarli INLINE SVG rasm/diagramma kodi (`<svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg">...</svg>`).
+     * Fon rangi `#090e1a`, matn `#f1f5f9` va `#cbd5e1`, chiziqlar/bloklar `#38bdf8` (moviy), `#c084fc` (binafsha), `#22c55e` (yashil), `#fbbf24` (sariq).
+     * Diagrammada aniq qutilar (`<rect rx="8">`), o'qlar (`<line>`/`<path>`), indekslar/o'lchamlar/formulalar yozilgan `<text>` bo'lsin (masalan: xotira katakchalari, matritsa qator-ustun ko'paytmasi, grafik yoki oqim sxemasi). Matnlar bir-birining ustiga chiqib ketmasin!
+   - "svg_caption": SVG rasm ostidagi tushuntiruvchi izoh (2-3 jumla).
+   - "code_examples": AYNAN 3 TADAN to'liq, ishlaydigan, har qatori o'zbekcha izohlangan Python kod misollari (1-oddiy asosiy misol, 2-chuqurroq/chegara holatli misol, 3-AI/ML ga bog'langan real misol). Har birida "explanation" kamida 3-4 jumla bo'lsin.
+4. "part2" (Matematika/Amaliyot) bo'limida qo'shimcha ravishda "step_by_step_math" maydoni bo'lsin: aniq sonlar misolida formulani qo'lda qadam-baqadam (1-qadam, 2-qadam, 3-qadam, yakuniy natija) hisoblab ko'rsating. Zarur joyda LaTeX ($...$ yoki $$...$$) yoki aniq matematik belgilardan foydalaning.
+5. "exercises" ro'yxatida AYNAN 5 TA amaliy masala bo'lsin (1-3-masalalar 1-qism bo'yicha osondan o'rtaga; 4-5-masalalar 2-qism matematikani/amaliyotni Python'da noldan kodlash bo'yicha). TAYYOR YECHIM KODINI YOZMANG — faqat aniq masala sharti, kirish/chiqish namunasi va batafsil yo'nalish (hint) yozing!
+6. "quiz" ro'yxatida AYNAN 5 TA test savol bo'lsin (3 ta nazariy/kod natijasini topish + 2 ta matematik/amaliy mantiq). Har bir savolda 4 ta variant ("options"), to'g'ri javob indeksi ("correct_index": 0..3) va qisqa aniq izoh ("explanation" — 180 belgidan oshmasin, chunki Telegram Quiz Poll ham ishlatadi) bo'lsin. Savol matni ("question") 250 belgidan, variantlar ("options") 95 belgidan oshmasin!
 
 Faqat quyidagi JSON strukturasini qaytaring:
 {{
   "title": "Dars sarlavhasi",
-  "ai_connection": "Bu mavzular AI va ML modellarida qayerda ishlatiladi? (3-5 jumla)",
+  "ai_connection": "Bu mavzular AI va ML modellarida qayerda ishlatiladi? (5-7 jumla)",
   "part1": {{
     "heading": "1-qism sarlavhasi",
-    "explanation_paragraphs": ["1-paragraf (sodda kirish va analogiya)", "2-paragraf (chuqur texnik qoidalar va muhim detallar)", "3-paragraf (ko'p uchraydigan xatolar va best practices)"],
+    "explanation_paragraphs": [
+      "1-paragraf (hayotiy analogiya)...",
+      "2-paragraf (ostki mexanizm)...",
+      "3-paragraf (qoidalar va detallar)...",
+      "4-paragraf (qadam-baqadam tahlil)...",
+      "5-paragraf (xatolar va best practices)..."
+    ],
+    "visual_svg": "<svg viewBox='0 0 760 280' xmlns='http://www.w3.org/2000/svg'>...</svg>",
+    "svg_caption": "Chizmaning batafsil izohi",
     "code_examples": [
-      {{"title": "1-misol nomi", "code": "# Python kodi...", "explanation": "Kod qanday ishlashi izohi"}},
-      {{"title": "2-misol nomi", "code": "# Python kodi...", "explanation": "Kod qanday ishlashi izohi"}}
+      {{"title": "1-misol (Asosiy)", "code": "# Python kodi...", "explanation": "Batafsil izoh (3-4 jumla)"}},
+      {{"title": "2-misol (Chuqurroq tahlil)", "code": "# Python kodi...", "explanation": "Batafsil izoh (3-4 jumla)"}},
+      {{"title": "3-misol (AI/ML amaliyoti)", "code": "# Python kodi...", "explanation": "Batafsil izoh (3-4 jumla)"}}
     ]
   }},
   "part2": {{
     "heading": "2-qism sarlavhasi",
-    "explanation_paragraphs": ["1-paragraf (intuitiv va geometrik/amaliy ma'nosi)", "2-paragraf (matematik formula va hisoblash qoidasi — oddiy matn/belgilar bilan tushunarli yozing)", "3-paragraf (Python'da buni noldan qanday ifodalaymiz?)"],
+    "explanation_paragraphs": [
+      "1-paragraf (intuitiv va geometrik ma'nosi)...",
+      "2-paragraf (matematik formula va ostki mantiq)...",
+      "3-paragraf (qoidalar va o'lchamlar/cheklovlar)...",
+      "4-paragraf (amaliy qo'llanilishi)...",
+      "5-paragraf (Python'da noldan yozish va xatolar)..."
+    ],
+    "visual_svg": "<svg viewBox='0 0 760 280' xmlns='http://www.w3.org/2000/svg'>...</svg>",
+    "svg_caption": "Matematik chizmaning batafsil izohi",
+    "step_by_step_math": [
+      "1-qadam: Berilgan sonlar va shart...",
+      "2-qadam: Oraliq hisoblash...",
+      "3-qadam: Keyingi hisoblash...",
+      "Yakuniy natija va tekshiruv..."
+    ],
     "code_examples": [
-      {{"title": "1-matematik/amaliy kod misoli", "code": "# Python kodi...", "explanation": "Izoh"}},
-      {{"title": "2-matematik/amaliy kod misoli", "code": "# Python kodi...", "explanation": "Izoh"}}
+      {{"title": "1-matematik kod misoli (Noldan)", "code": "# Python kodi...", "explanation": "Batafsil izoh"}},
+      {{"title": "2-matematik kod misoli (Tekshiruv/Chegara)", "code": "# Python kodi...", "explanation": "Batafsil izoh"}},
+      {{"title": "3-matematik kod misoli (AI/ML tatbiqi)", "code": "# Python kodi...", "explanation": "Batafsil izoh"}}
     ]
   }},
   "exercises": [
-    {{"num": 1, "level": "Oson", "title": "Masala nomi", "task": "Aniq sharti", "example_io": "Kirish: ... -> Chiqish: ...", "hint": "Kichik yo'nalish"}},
-    {{"num": 2, "level": "O'rta", "title": "Masala nomi", "task": "Aniq sharti", "example_io": "Kirish: ... -> Chiqish: ...", "hint": "Kichik yo'nalish"}},
-    {{"num": 3, "level": "O'rta", "title": "Masala nomi", "task": "Aniq sharti", "example_io": "Kirish: ... -> Chiqish: ...", "hint": "Kichik yo'nalish"}},
-    {{"num": 4, "level": "Matematika -> Kod", "title": "Masala nomi", "task": "Aniq sharti", "example_io": "Kirish: ... -> Chiqish: ...", "hint": "Kichik yo'nalish"}},
-    {{"num": 5, "level": "Mini-Challenge", "title": "Masala nomi", "task": "Aniq sharti", "example_io": "Kirish: ... -> Chiqish: ...", "hint": "Kichik yo'nalish"}}
+    {{"num": 1, "level": "Oson", "title": "Masala nomi", "task": "Aniq sharti", "example_io": "Kirish: ... -> Chiqish: ...", "hint": "Batafsil yo'nalish"}},
+    {{"num": 2, "level": "O'rta", "title": "Masala nomi", "task": "Aniq sharti", "example_io": "Kirish: ... -> Chiqish: ...", "hint": "Batafsil yo'nalish"}},
+    {{"num": 3, "level": "O'rta", "title": "Masala nomi", "task": "Aniq sharti", "example_io": "Kirish: ... -> Chiqish: ...", "hint": "Batafsil yo'nalish"}},
+    {{"num": 4, "level": "Matematika -> Kod", "title": "Masala nomi", "task": "Aniq sharti", "example_io": "Kirish: ... -> Chiqish: ...", "hint": "Batafsil yo'nalish"}},
+    {{"num": 5, "level": "Mini-Challenge", "title": "Masala nomi", "task": "Aniq sharti", "example_io": "Kirish: ... -> Chiqish: ...", "hint": "Batafsil yo'nalish"}}
   ],
   "quiz": [
     {{"question": "Savol (<250 belgi)?", "options": ["A", "B", "C", "D"], "correct_index": 0, "explanation": "Aniq sababi (<180 belgi)"}}
@@ -174,6 +212,33 @@ def render_lesson_html(day: int, lesson: dict, bundle: dict) -> str:
 
     def render_section(sec: dict, badge_label: str, accent: str) -> str:
         paras = "".join(f"<p>{html.escape(p)}</p>" for p in sec.get("explanation_paragraphs", []))
+
+        visual_html = ""
+        raw_svg = (sec.get("visual_svg") or "").strip()
+        if raw_svg.startswith("<svg") and "<script" not in raw_svg.lower():
+            caption = html.escape(sec.get("svg_caption", ""))
+            caption_html = f'<div class="svg-caption">🖼️ {caption}</div>' if caption else ""
+            visual_html = f"""
+            <div class="visual-card">
+              <div class="visual-title">📊 Vizual sxema va tushuntirish</div>
+              <div class="svg-wrap">{raw_svg}</div>
+              {caption_html}
+            </div>
+            """
+
+        math_steps_html = ""
+        steps = sec.get("step_by_step_math") or []
+        if steps:
+            step_items = "".join(
+                f'<div class="math-step">{html.escape(str(s))}</div>' for s in steps
+            )
+            math_steps_html = f"""
+            <div class="math-steps-card">
+              <div class="math-steps-title">🧮 Qadam-baqadam qo'lda hisoblash misoli</div>
+              {step_items}
+            </div>
+            """
+
         examples_html = []
         for ex in sec.get("code_examples", []):
             examples_html.append(
@@ -190,6 +255,8 @@ def render_lesson_html(day: int, lesson: dict, bundle: dict) -> str:
           <span class="pill" style="color:{accent}; border-color:{accent};">{html.escape(badge_label)}</span>
           <h2>{html.escape(sec.get('heading', ''))}</h2>
           <div class="prose">{paras}</div>
+          {visual_html}
+          {math_steps_html}
           {''.join(examples_html)}
         </section>
         """
@@ -226,6 +293,10 @@ def render_lesson_html(day: int, lesson: dict, bundle: dict) -> str:
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>{day}-kun Darsligi — {html.escape(bundle.get('title', ''))}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {{delimiters: [{{left: '$$', right: '$$', display: true}}, {{left: '$', right: '$', display: false}}]}});"></script>
 <style>
   :root {{
     --bg: #0b1120;
@@ -281,7 +352,62 @@ def render_lesson_html(day: int, lesson: dict, bundle: dict) -> str:
     margin-bottom: 10px;
   }}
   h2 {{ font-size: 1.35rem; margin-bottom: 14px; }}
-  .prose p {{ margin-bottom: 12px; color: #e2e8f0; }}
+  .prose p {{ margin-bottom: 14px; color: #e2e8f0; font-size: 1.01rem; }}
+  .visual-card {{
+    background: #090e1a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 18px 0;
+    overflow: hidden;
+  }}
+  .visual-title {{
+    background: #111827;
+    padding: 8px 16px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--purple);
+    border-bottom: 1px solid var(--border);
+  }}
+  .svg-wrap {{
+    padding: 14px;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }}
+  .svg-wrap svg {{
+    max-width: 100%;
+    height: auto;
+  }}
+  .svg-caption {{
+    padding: 10px 16px;
+    background: rgba(192, 132, 252, 0.08);
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: #cbd5e1;
+  }}
+  .math-steps-card {{
+    background: #0f172a;
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 18px 0;
+  }}
+  .math-steps-title {{
+    font-weight: 700;
+    color: var(--purple);
+    margin-bottom: 10px;
+    font-size: 0.98rem;
+  }}
+  .math-step {{
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    background: #090e1a;
+    border-left: 3px solid var(--purple);
+    border-radius: 6px;
+    font-size: 0.94rem;
+    color: #e2e8f0;
+  }}
+  .math-step:last-child {{ margin-bottom: 0; }}
   .code-card {{
     background: #090e1a;
     border: 1px solid var(--border);
